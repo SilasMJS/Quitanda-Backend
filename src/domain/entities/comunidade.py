@@ -30,19 +30,7 @@ class Comunidade(BaseModel):
             tipo=tipo
         )
     
-    def atualizar_comunidade(self, nome: str = None, descricao_curta: str = None, descricao_longa: str = None, cor_tema: str = None, imagem_url: str = None, tipo: TipoComunidade = None) -> None:
-        if nome is not None:
-            self.nome = nome
-        if descricao_curta is not None:
-            self.descricao_curta = descricao_curta
-        if descricao_longa is not None:
-            self.descricao_longa = descricao_longa
-        if cor_tema is not None:
-            self.cor_tema = cor_tema
-        if imagem_url is not None:
-            self.imagem_url = imagem_url
-        if tipo is not None:
-            self.tipo = tipo
+
     
     def deletar_comunidade(self) -> None:
         # Lógica para deletar a comunidade

@@ -12,11 +12,7 @@ class Categoria(BaseModel):
             descricao=descricao
         )
     
-    def atualizar_categoria(self, nome: str = None, descricao: str = None) -> None:
-        if nome is not None:
-            self.nome = nome
-        if descricao is not None:
-            self.descricao = descricao 
+
     
     def deletar_categoria(self) -> None:
         # Lógica para deletar a categoria

@@ -1,3 +1,4 @@
+import math
 from pydantic import BaseModel
 from typing import Optional
 
@@ -27,23 +28,14 @@ class Endereco(BaseModel):
             numero=numero
         )
     
-    def atualizar_endereco(self, latitude: float = None, longitude: float = None, cep: str = None, cidade: str = None, estado: str = None, bairro: str = None, rua: str = None, numero: str = None) -> None:
-        if latitude is not None:
-            self.latitude = latitude
-        if longitude is not None:
-            self.longitude = longitude
-        if cep is not None:
-            self.cep = cep
-        if cidade is not None:
-            self.cidade = cidade
-        if estado is not None:
-            self.estado = estado
-        if bairro is not None:
-            self.bairro = bairro
-        if rua is not None:
-            self.rua = rua
-        if numero is not None:
+
+            
             self.numero = numero
+            
+    def calcularDistancia(self, outroEndereco: 'Endereco') -> float:
+        distancia_latitude = self.latitude - outroEndereco.latitude
+        distancia_longitude = self.longitude - outroEndereco.longitude
+        return math.sqrt(distancia_latitude**2 + distancia_longitude**2)
             
     def deletar_endereco(self) -> None:
         # Lógica para deletar o endereço

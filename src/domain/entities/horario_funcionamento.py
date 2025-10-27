@@ -1,6 +1,6 @@
 from enum import Enum
 from pydantic import BaseModel
-from datetime import time
+from datetime import time, datetime
 
 class DiaSemana(str, Enum):
     DOMINGO = "domingo"
@@ -26,19 +26,29 @@ class HorarioFuncionamento(BaseModel):
             dia_semana=dia_semana,
             hora_abertura=hora_abertura,
             hora_fechamento=hora_fechamento,
-            todo_tempo=todo_tempo
-        )
-    
-    def atualizar_horario_funcionamento(self, dia_semana: DiaSemana = None, hora_abertura: time = None, hora_fechamento: time = None, todo_tempo: bool = None) -> None:
-        if dia_semana is not None:
-            self.dia_semana = dia_semana
-        if hora_abertura is not None:
-            self.hora_abertura = hora_abertura
-        if hora_fechamento is not None:
-            self.hora_fechamento = hora_fechamento
-        if todo_tempo is not None:
-            self.todo_tempo = todo_tempo
-    
-    def deletar_horario_funcionamento(self) -> None:
+                        todo_tempo=todo_tempo
+                    )
+                
+                def emFuncionamento(self, agora: datetime) -> bool:
+                    if self.todo_tempo:
+                        return True
+                    
+                    dias_semana_map = {
+                        DiaSemana.DOMINGO: 6,
+                        DiaSemana.SEGUNDA: 0,
+                        DiaSemana.TERCA: 1,
+                        DiaSemana.QUARTA: 2,
+                        DiaSemana.QUINTA: 3,
+                        DiaSemana.SEXTA: 4,
+                        DiaSemana.SABADO: 5,
+                    }
+                    
+                    if dias_semana_map.get(self.dia_semana) != agora.weekday():
+                        return False
+            
+                    hora_atual = agora.time()
+                    return self.hora_abertura <= hora_atual <= self.hora_fechamento
+                
+                def deletar_horario_funcionamento(self) -> None:
         # Lógica para deletar o horário de funcionamento
         pass

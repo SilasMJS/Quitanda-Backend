@@ -41,20 +41,7 @@ class Produto(BaseModel):
             imagem_url=imagem_url
         )
 
-    def atualizar_produto(self, nome: str = None, status: StatusProduto = None, descricao: str = None, preco: Decimal = None, unidade: TipoUnidade = None, imagem_url: str = None) -> 'Produto':
-        if nome is not None:
-            self.nome = nome
-        if status is not None:
-            self.status = status
-        if descricao is not None:
-            self.descricao = descricao
-        if preco is not None:
-            self.preco = preco
-        if unidade is not None:
-            self.unidade = unidade
-        if imagem_url is not None:
-            self.imagem_url = imagem_url
-        return self
+
     
     def delete_produto(self) -> None:
         self.status = StatusProduto.INDISPONIVEL

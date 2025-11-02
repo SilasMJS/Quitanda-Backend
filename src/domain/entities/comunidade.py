@@ -18,8 +18,9 @@ class Comunidade(BaseModel):
     imagem_url: str
     tipo: TipoComunidade
     
-    def criar_comunidade(self, id: int, endereco_id: int, nome: str, descricao_curta: str, descricao_longa: str, cor_tema: str, imagem_url: str, tipo: TipoComunidade) -> 'Comunidade':
-        return Comunidade(
+    @classmethod
+    def criar_comunidade(cls, id: int, endereco_id: int, nome: str, descricao_curta: str, descricao_longa: str, cor_tema: str, imagem_url: str, tipo: TipoComunidade) -> 'Comunidade':
+        return cls(
             id=id,
             endereco_id=endereco_id,
             nome=nome,

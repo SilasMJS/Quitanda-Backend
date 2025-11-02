@@ -5,8 +5,9 @@ class Categoria(BaseModel):
     nome: str
     descricao: str
 
-    def criar_categoria(self, id: int, nome: str, descricao: str) -> 'Categoria':
-        return Categoria(
+    @classmethod
+    def criar_categoria(cls, id: int, nome: str, descricao: str) -> 'Categoria':
+        return cls(
             id=id,
             nome=nome,
             descricao=descricao

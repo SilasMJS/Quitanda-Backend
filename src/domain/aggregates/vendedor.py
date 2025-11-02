@@ -14,9 +14,9 @@ class Vendedor(BaseModel):
     produtos: List[Produto] = []
     horarios_funcionamento: List[HorarioFuncionamento] = []
 
-
-    def criar_vendedor(self, usuario_id: int, comunidade_id: int, nome_fantasia: str, whatsapp: str, descricao: str, chave_pix: str) -> 'Vendedor':
-        return Vendedor(
+    @classmethod
+    def criar_vendedor(cls, usuario_id: int, comunidade_id: int, nome_fantasia: str, whatsapp: str, descricao: str, chave_pix: str) -> 'Vendedor':
+        return cls(
             usuario_id=usuario_id,
             comunidade_id=comunidade_id,
             nome_fantasia=nome_fantasia,

@@ -28,8 +28,9 @@ class Produto(BaseModel):
     unidade: TipoUnidade
     imagem_url: str
 
-    def criar_produto(self, id: int, vendedor_id: int, categoria_id: int, nome: str, status: StatusProduto, descricao: str, preco: Decimal, unidade: TipoUnidade, imagem_url: str) -> 'Produto':
-        return Produto(
+    @classmethod
+    def criar_produto(cls, id: int, vendedor_id: int, categoria_id: int, nome: str, status: StatusProduto, descricao: str, preco: Decimal, unidade: TipoUnidade, imagem_url: str) -> 'Produto':
+        return cls(
             id=id,
             vendedor_id=vendedor_id,
             categoria_id=categoria_id,

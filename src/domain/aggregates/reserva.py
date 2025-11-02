@@ -1,5 +1,3 @@
-# src/domain/aggregates/reserva.py
-# -*- coding: utf-8 -*-
 from enum import Enum
 from pydantic import BaseModel, Field
 from datetime import datetime
@@ -45,7 +43,7 @@ class Reserva(BaseModel):
 
     @property
     def valor_total(self) -> Decimal:
-        return sum(item.preco_total for item in self.itens)
+        return sum((item.preco_total for item in self.itens), Decimal(0))
 
     def adicionar_item(self, produto_id: int, quantidade: int, preco_unitario: Decimal):
         if self.status != StatusReserva.PENDENTE:

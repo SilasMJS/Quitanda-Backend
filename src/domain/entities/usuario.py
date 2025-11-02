@@ -1,5 +1,6 @@
 from enum import Enum
 from pydantic import BaseModel
+from .endereco import Endereco
 
 class UsuarioType(str, Enum):
     CLIENTE = "cliente"
@@ -14,8 +15,9 @@ class Usuario(BaseModel):
     telefone: str
     tipo: UsuarioType
     
-    def criar_usuario(self, id: int, nome: str, email: str, senha_hash: str, telefone: str, tipo: UsuarioType) -> Usuario:
-        return Usuario(
+    @classmethod
+    def criar_usuario(cls, id: int, nome: str, email: str, senha_hash: str, telefone: str, tipo: UsuarioType) -> 'Usuario':
+        return cls(
             id=id,
             nome=nome,
             email=email,
@@ -24,6 +26,6 @@ class Usuario(BaseModel):
             tipo=tipo
         )
     
-    def cadastrar_novo_endereco(self, endereco: 'Endereco') -> None:
+    def cadastrar_novo_endereco(self, endereco: Endereco) -> None:
         # Lógica para cadastrar um novo endereço para o usuário
         pass

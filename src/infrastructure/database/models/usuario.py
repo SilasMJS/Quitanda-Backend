@@ -2,14 +2,10 @@ from infrastructure.database.config import Base
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, UUID, DateTime
 from sqlalchemy.dialects import postgresql
-from enum import Enum
 from datetime import datetime
 
+from domain.entities.usuario import UsuarioType as TipoUsuario
 
-class TipoUsuario(Enum):
-    CLIENTE = 'cliente',
-    VENDEDOR = 'vendedor',
-    ADMIN = 'admin'
 
 class Usuario(Base):
     __tablename__ = 'usuarios'

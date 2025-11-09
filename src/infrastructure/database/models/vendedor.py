@@ -8,9 +8,7 @@ from .comunidade import Comunidade
 class Vendedor(Base):
     __tablename__ = 'vendedores'
     
-    id: Mapped[str] = mapped_column(UUID(), primary_key=True)
-    
-    usuario_id: Mapped[str] = mapped_column(ForeignKey(Usuario.id))
+    usuario_id: Mapped[str] = mapped_column(ForeignKey(Usuario.id), primary_key=True)
     usuario: Mapped["Usuario"] = relationship()
     
     comunidade_id: Mapped[str] = mapped_column(ForeignKey(Comunidade.id))

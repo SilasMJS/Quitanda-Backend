@@ -7,7 +7,7 @@ from alembic import context
 
 from infrastructure.database.config import Base
 from infrastructure.config import get_settings
-from infrastructure.database.models import usuario
+from infrastructure.database.models import usuario, vendedor, endereco, comunidade, categoria, produto, horario_funcionamento, reserva, pagmento
 
 
 # this is the Alembic Config object, which provides

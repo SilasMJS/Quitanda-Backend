@@ -7,7 +7,7 @@ from .usuario import Usuario
 class Endereco(Base):
     __tablename__ = 'enderecos'
     
-    id: Mapped[str] = mapped_column(UUID())
+    id: Mapped[str] = mapped_column(UUID(), primary_key=True)
     
     usuario_id: Mapped[str] = mapped_column(ForeignKey(Usuario.id), nullable=True)
     

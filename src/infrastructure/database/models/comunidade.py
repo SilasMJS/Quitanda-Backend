@@ -9,11 +9,11 @@ from domain.entities.comunidade import TipoComunidade
 class Comunidade(Base):
     __tablename__ = 'comunidades'
     
-    id: Mapped[str] = mapped_column(UUID())
+    id: Mapped[str] = mapped_column(UUID(), primary_key=True)
     
     nome: Mapped[str] = mapped_column(String(60))
-    descricao_curta: Mapped[str] = mapped_column(Text(200))
-    descricao_longa: Mapped[str] = mapped_column(Text(250000))
+    descricao_curta: Mapped[str] = mapped_column(postgresql.TEXT())
+    descricao_longa: Mapped[str] = mapped_column(postgresql.TEXT())
     
     cor_tema: Mapped[str] = mapped_column(String(6))
     imagem_url: Mapped[str] = mapped_column(String())

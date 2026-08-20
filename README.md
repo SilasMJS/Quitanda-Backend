@@ -65,7 +65,9 @@ A API estará acessível em `http://localhost:8000`. A documentação interativa
 
 ## 📖 Documentação
 
-Este projeto possui fluxos configurados de **CI/CD** usando GitHub Actions (em `.github/workflows/ci-cd.yml`).
+Este projeto possui uma documentação técnica estruturada para facilitar o entendimento do código. Consulte os links abaixo:
 
-- Para entender o deploy e configuração em produção (Nginx, Docker Compose Prod, Actions), consulte os detalhes anteriores deste arquivo ou a pasta raiz do backend.
-- A arquitetura interna segue a divisão de responsabilidades nas pastas: `app/routers/` (endpoints), `app/domain/` (lógica de negócio), `app/database/` (conexão e models SQLAlchemy).
+- 🏗️ **[Arquitetura e Camadas](./docs/ARQUITETURA.md)**: Explicação sobre Clean Architecture e ciclo de requisições.
+- 📦 **[Domínios de Negócio](./docs/DOMINIOS.md)**: Detalhamento dos contextos (Pedidos, Usuários, Produtos, etc).
+
+Além disso, o projeto possui fluxos configurados de **CI/CD** usando GitHub Actions (em `.github/workflows/ci-cd.yml`). Para entender o deploy em produção, consulte os detalhes anteriores deste arquivo ou a pasta raiz do backend.

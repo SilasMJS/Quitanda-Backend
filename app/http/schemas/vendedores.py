@@ -28,6 +28,7 @@ class ProdutoVendedorResponse(BaseModel):
 
 class VendedorComProdutosResponse(BaseModel):
     id: str
+    usuario_id: str
     nome_fantasia: str
     nome_fantasia_slug: str
     descricao: str | None

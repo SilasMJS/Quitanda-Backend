@@ -219,6 +219,15 @@ class PedidoService:
         await self.repository.update(pedido)
         return pedido
 
+    async def entregar_pedido(self, pedido_id: str, vendedor_usuario_id: str) -> Pedido:
+        pedido = await self._obter_pedido_do_vendedor(pedido_id, vendedor_usuario_id)
+        if pedido.status != StatusPedido.APROVADO:
+            raise PedidoStatusInvalidoError("Apenas pedidos aprovados podem ser entregues")
+
+        pedido.entregar()
+        await self.repository.update(pedido)
+        return pedido
+
     async def _obter_pedido_do_vendedor(self, pedido_id: str, vendedor_usuario_id: str) -> Pedido:
         pedido = await self.repository.find_by_id(pedido_id)
         if not pedido:

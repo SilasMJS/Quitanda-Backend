@@ -10,6 +10,7 @@ def map_pedido_item(item: PedidoItem) -> PedidoItemResponse:
         quantidade=item.quantidade,
         preco_unitario=item.preco_unitario,
         valor_total_item=item.valor_total_item,
+        produto_nome=item.produto_nome,
     )
 
 
@@ -17,6 +18,8 @@ def map_pedido(pedido: Pedido) -> PedidoResponse:
     return PedidoResponse(
         id=pedido.id,
         cliente_id=pedido.cliente_id,
+        cliente_nome=pedido.cliente_nome,
+        cliente_telefone=pedido.cliente_telefone,
         vendedor_id=pedido.vendedor_id,
         comunidade_id=pedido.comunidade_id,
         status=pedido.status.value,

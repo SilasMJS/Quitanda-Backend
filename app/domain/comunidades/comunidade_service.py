@@ -1,12 +1,10 @@
-
-
-
 from app.domain.comunidades.comunidade import Comunidade
 from app.domain.comunidades.comunidade_errors import ComunidadeNotFoundError
 from app.domain.comunidades.dto.criar_comunidade_dto import CriarComunidadeDTO
 from app.domain.comunidades.dto.atualizar_comunidade_dto import AtualizarComunidadeDTO
 from app.domain.comunidades.interfaces.comunidade_repository import ComunidadeRepository
 from app.domain.enderecos.endereco_service import EnderecoService
+from app.utils.storage import deletar_imagem_storage
 from slugify import slugify
 from uuid6 import uuid7
 
@@ -33,9 +31,10 @@ class ComunidadeService:
             nome_slug=slugify(criar_comunidade_dto["nome"]),
             descricao_curta=criar_comunidade_dto["descricao_curta"],
             descricao_longa=criar_comunidade_dto["descricao_longa"],
-            tipo=criar_comunidade_dto["tipo"],
+            tipo_id=criar_comunidade_dto.get("tipo_id"),
             cor_tema=criar_comunidade_dto["cor_tema"],
             imagem_url=criar_comunidade_dto["imagem_url"],
+            ativo=True,
         )
         
         await self.repository.save(comunidade)
@@ -47,12 +46,16 @@ class ComunidadeService:
         return comunidade
 
     async def atualizar_comunidade(self, comunidade_id: str, dto: AtualizarComunidadeDTO) -> Comunidade:
-        comunidade = await self.comunidade_repository.find_by_id(comunidade_id)
+        comunidade = await self.repository.find_by_id(comunidade_id)
         if not comunidade:
             from app.domain.error import DomainError
             raise DomainError(message="Comunidade não encontrada", code=404)
         
         update_data = dto.model_dump(exclude_unset=True)
+        
+        if "imagem_url" in update_data and update_data["imagem_url"] != comunidade.imagem_url:
+            deletar_imagem_storage(comunidade.imagem_url)
+            
         comunidade_atualizada = comunidade.model_copy(update=update_data)
-        await self.comunidade_repository.update(comunidade_atualizada)
-        return await self.comunidade_repository.find_by_id(comunidade_id)
+        await self.repository.update(comunidade_atualizada)
+        return await self.repository.find_by_id(comunidade_id)

@@ -16,6 +16,15 @@ class UploadsRouter(APIRouter):
             if tipo not in tipos_permitidos:
                 raise HTTPException(status_code=400, detail="Tipo de upload inválido.")
 
+            # Validar tamanho do arquivo (limite de 20MB)
+            MAX_SIZE = 20 * 1024 * 1024 # 20MB
+            file.file.seek(0, 2)
+            file_size = file.file.tell()
+            file.file.seek(0)
+            
+            if file_size > MAX_SIZE:
+                raise HTTPException(status_code=413, detail="O arquivo excede o limite de 20MB.")
+
             # Garantir pasta
             pasta_destino = os.path.join("storage", tipo)
             os.makedirs(pasta_destino, exist_ok=True)

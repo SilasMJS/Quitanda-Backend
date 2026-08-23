@@ -13,7 +13,7 @@ class Comunidade(BaseModel):
     descricao_longa: str | None
     descricao_curta: str
     cor_tema: str = Field(default="#059669")
-    tipo: TipoComunidade
+    tipo_id: str | None = None
     imagem_url: str | None
     ativo: bool = Field(default=False)
     endereco: Optional[Endereco] = None

@@ -42,6 +42,7 @@ def map_vendedor_com_produtos(
 ) -> VendedorComProdutosResponse:
     return VendedorComProdutosResponse(
         id=vendedor.id,
+        usuario_id=vendedor.usuario_id,
         nome_fantasia=vendedor.nome_fantasia,
         nome_fantasia_slug=vendedor.nome_fantasia_slug,
         descricao=vendedor.descricao,

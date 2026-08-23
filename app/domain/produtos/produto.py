@@ -21,5 +21,5 @@ class Produto(BaseModel):
     nome: str
     descricao: str
     tipo_unidade: TipoUnidade
-    categoria: Optional[str] = None
+    categoria_id: Optional[str] = None
     imagem_url: Optional[str] = None

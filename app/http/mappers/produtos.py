@@ -8,6 +8,6 @@ def map_produto(produto: Produto) -> ProdutoResponse:
         nome=produto.nome,
         descricao=produto.descricao,
         tipo_unidade=produto.tipo_unidade.value,
-        categoria=produto.categoria,
+        categoria=produto.categoria_id,
         imagem_url=produto.imagem_url,
     )

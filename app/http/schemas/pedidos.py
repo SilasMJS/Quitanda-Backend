@@ -11,11 +11,14 @@ class PedidoItemResponse(BaseModel):
     quantidade: int
     preco_unitario: Decimal
     valor_total_item: Decimal
+    produto_nome: str | None = None
 
 
 class PedidoResponse(BaseModel):
     id: str
     cliente_id: str
+    cliente_nome: str | None = None
+    cliente_telefone: str | None = None
     vendedor_id: str
     comunidade_id: str | None
     status: str

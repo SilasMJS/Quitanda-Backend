@@ -76,7 +76,8 @@ class ComunidadeModel(Base):
     descricao_curta: Mapped[str] = mapped_column()
     descricao_longa: Mapped[str] = mapped_column(nullable=True)
     cor_tema: Mapped[str] = mapped_column(nullable=False, default="#059669")
-    tipo: Mapped[TipoComunidade] = mapped_column(nullable=False)
+    tipo_id: Mapped[str | None] = mapped_column(ForeignKey("tipos_comunidades.id"), nullable=True)
+    tipo_comunidade: Mapped["TipoComunidadeModel"] = relationship()
     imagem_url: Mapped[str] = mapped_column(nullable=True)
     ativo: Mapped[bool] = mapped_column(nullable=False, default=False)
     

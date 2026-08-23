@@ -18,7 +18,7 @@ class ProdutoService:
             nome=produto_dto["nome"],
             descricao=produto_dto["descricao"],
             tipo_unidade=produto_dto["tipo_unidade"],
-            categoria=produto_dto.get("categoria"),
+            categoria_id=produto_dto.get("categoria_id"),
             imagem_url=produto_dto.get("imagem_url"),
         )
         
@@ -35,3 +35,17 @@ class ProdutoService:
     async def listar_produtos(self) -> list[Produto]:
         return await self.produto_repository.find_all()
         
+    async def atualizar_produto(self, produto_id: str, produto_dto: dict) -> Produto:
+        produto = await self.get_produto_por_id(produto_id)
+        if "nome" in produto_dto: produto.nome = produto_dto["nome"]
+        if "descricao" in produto_dto: produto.descricao = produto_dto["descricao"]
+        if "tipo_unidade" in produto_dto: produto.tipo_unidade = produto_dto["tipo_unidade"]
+        if "categoria_id" in produto_dto: produto.categoria_id = produto_dto["categoria_id"]
+        if "imagem_url" in produto_dto: produto.imagem_url = produto_dto["imagem_url"]
+        
+        await self.produto_repository.update(produto)
+        return produto
+
+    async def deletar_produto(self, produto_id: str) -> None:
+        await self.get_produto_por_id(produto_id)
+        await self.produto_repository.delete(produto_id)

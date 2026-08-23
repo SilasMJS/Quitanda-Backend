@@ -1,7 +1,8 @@
-from sqlalchemy import case, exists, select
+﻿from sqlalchemy import case, exists, select
 from app.database.models.comunidade import HorarioFuncionamentoModel, ProdutoVendedorModel, VendedorModel
 from app.database.models.produto import ProdutoModel
 from app.database.models.usuario import UsuarioModel
+from app.database.models.endereco import EnderecoModel
 from app.domain.vendedores.dto.produto_vendedor_dto import AtualizarProdutoVendedorDTO
 from app.domain.vendedores.horario_funcionamento import HorarioFuncionamento
 from app.domain.vendedores.interfaces.vendedor_repository import VendedorRepository
@@ -38,6 +39,7 @@ class VendedorRepositoryImpl(VendedorRepository):
             comunidade_id=vendedor_model.comunidade_id,
             nome_fantasia=vendedor_model.nome_fantasia,
             nome_fantasia_slug=vendedor_model.nome_fantasia_slug,
+                chave_pix=vendedor_model.chave_pix,
             descricao=vendedor_model.descricao,
             imagem_url=vendedor_model.imagem_url,
             horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
@@ -58,6 +60,7 @@ class VendedorRepositoryImpl(VendedorRepository):
             comunidade_id=vendedor_model.comunidade_id,
             nome_fantasia=vendedor_model.nome_fantasia,
             nome_fantasia_slug=vendedor_model.nome_fantasia_slug,
+                chave_pix=vendedor_model.chave_pix,
             descricao=vendedor_model.descricao,
             horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
         )
@@ -81,6 +84,7 @@ class VendedorRepositoryImpl(VendedorRepository):
                 comunidade_id=vendedor_model.comunidade_id,
                 nome_fantasia=vendedor_model.nome_fantasia,
                 nome_fantasia_slug=vendedor_model.nome_fantasia_slug,
+                chave_pix=vendedor_model.chave_pix,
                 descricao=vendedor_model.descricao,
                 imagem_url=vendedor_model.imagem_url,
                 horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
@@ -102,6 +106,7 @@ class VendedorRepositoryImpl(VendedorRepository):
                 comunidade_id=vendedor_model.comunidade_id,
                 nome_fantasia=vendedor_model.nome_fantasia,
                 nome_fantasia_slug=vendedor_model.nome_fantasia_slug,
+                chave_pix=vendedor_model.chave_pix,
                 descricao=vendedor_model.descricao,
                 imagem_url=vendedor_model.imagem_url,
                 horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
@@ -238,6 +243,9 @@ class VendedorRepositoryImpl(VendedorRepository):
         if dto.estoque is not None:
             model.estoque = dto.estoque
         if dto.imagem_url is not None:
+            if model.imagem_url and model.imagem_url != dto.imagem_url:
+                from app.utils.storage import deletar_imagem_storage
+                deletar_imagem_storage(model.imagem_url)
             model.imagem_url = dto.imagem_url
         if dto.status is not None:
             model.status = StatusProduto(dto.status)
@@ -292,3 +300,4 @@ class VendedorRepositoryImpl(VendedorRepository):
             HorarioFuncionamentoReadInfo.model_validate(horario_model, from_attributes=True)
             for horario_model in horarios_model
         ]
+

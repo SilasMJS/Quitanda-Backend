@@ -18,6 +18,9 @@ class VendedorReadInfo(BaseModel):
     comunidade_id: str | None
     nome_fantasia: str
     nome_fantasia_slug: str
+    chave_pix: str
     descricao: str | None
     imagem_url: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     horarios_funcionamento: list[HorarioFuncionamentoReadInfo] = Field(default_factory=list)

@@ -22,6 +22,7 @@ class PostagemUpdate(BaseModel):
 
 class PostagemResponse(BaseModel):
     id: str
+    usuario_id: str
     legenda: str
     imagem_url: str
     tipo_midia: str
@@ -49,6 +50,7 @@ async def criar_postagem(
     
     return PostagemResponse(
         id=nova_post.id,
+        usuario_id=current_user.id,
         legenda=nova_post.legenda,
         imagem_url=nova_post.imagem_url,
         tipo_midia=nova_post.tipo_midia,
@@ -72,6 +74,7 @@ async def listar_postagens(
         
         response.append(PostagemResponse(
             id=p.id,
+            usuario_id=p.usuario_id,
             legenda=p.legenda,
             imagem_url=p.imagem_url,
             tipo_midia=p.tipo_midia,
@@ -91,6 +94,7 @@ async def listar_minhas_postagens(
     
     return [PostagemResponse(
             id=p.id,
+            usuario_id=current_user.id,
             legenda=p.legenda,
             imagem_url=p.imagem_url,
             tipo_midia=p.tipo_midia,
@@ -113,7 +117,11 @@ async def atualizar_postagem(
         raise HTTPException(status_code=404, detail="Postagem não encontrada.")
     
     if body.legenda is not None: post.legenda = body.legenda
-    if body.imagem_url is not None: post.imagem_url = body.imagem_url
+    if body.imagem_url is not None:
+        if post.imagem_url and post.imagem_url != body.imagem_url:
+            from app.utils.storage import deletar_imagem_storage
+            deletar_imagem_storage(post.imagem_url)
+        post.imagem_url = body.imagem_url
     if body.tipo_midia is not None: post.tipo_midia = body.tipo_midia
     
     await db.commit()
@@ -121,6 +129,7 @@ async def atualizar_postagem(
     
     return PostagemResponse(
         id=post.id,
+        usuario_id=current_user.id,
         legenda=post.legenda,
         imagem_url=post.imagem_url,
         tipo_midia=post.tipo_midia,
@@ -141,6 +150,10 @@ async def deletar_postagem(
     if not post:
         raise HTTPException(status_code=404, detail="Postagem não encontrada.")
     
+    if post.imagem_url:
+        from app.utils.storage import deletar_imagem_storage
+        deletar_imagem_storage(post.imagem_url)
+        
     await db.delete(post)
     await db.commit()
     return {"message": "Postagem removida"}

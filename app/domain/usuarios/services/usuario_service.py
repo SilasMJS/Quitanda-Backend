@@ -28,7 +28,26 @@ class UsuarioService:
     
     async def mudar_tipo_usuario(self, usuario_id: str, novo_tipo: ETipoUsuario) -> Usuario:
         usuario = await self.get_usuario_por_id(usuario_id)
-        self._validar_transicao_tipo(usuario.tipo, novo_tipo)
+        tipo_atual = usuario.tipo
+        
+        # Check if user has a store (VendedorModel)
+        from app.database.models.comunidade import VendedorModel
+        from sqlalchemy import select
+        result = await self.usuario_repository.session.execute(
+            select(VendedorModel).where(VendedorModel.usuario_id == usuario_id)
+        )
+        tem_quitanda = result.scalar_one_or_none() is not None
+
+        if tipo_atual == ETipoUsuario.VENDEDOR and novo_tipo == ETipoUsuario.CLIENTE:
+            raise UsuarioTipoInvalidoError("Um VENDEDOR não pode voltar a ser CLIENTE, pois possui dados de quitanda.")
+            
+        if tipo_atual == ETipoUsuario.ADMIN and novo_tipo == ETipoUsuario.CLIENTE:
+            if tem_quitanda:
+                raise UsuarioTipoInvalidoError("Este ADMIN possui uma quitanda registrada. Ele não pode voltar a ser CLIENTE.")
+                
+        if novo_tipo == ETipoUsuario.VENDEDOR and not tem_quitanda:
+            raise UsuarioTipoInvalidoError("Para promover a VENDEDOR, é necessário preencher os dados da quitanda usando o formulário.")
+
         usuario.tipo = novo_tipo
 
         await self.usuario_repository.update(usuario)
@@ -81,8 +100,6 @@ class UsuarioService:
 
         usuario = await self.usuario_repository.find_by("telefone", telefone_normalizado)
         if usuario:
-            if usuario.tipo != ETipoUsuario.CLIENTE:
-                raise DomainError("Telefone vinculado a um usuario que nao e cliente", code=400)
             if not usuario.ativo:
                 raise DomainError("Usuario inativo nao pode criar pedidos", code=400)
 
@@ -127,19 +144,8 @@ class UsuarioService:
         return telefone_normalizado
 
     def _validar_transicao_tipo(self, tipo_atual: ETipoUsuario, novo_tipo: ETipoUsuario) -> None:
-        match (tipo_atual, novo_tipo):
-            case (ETipoUsuario.CLIENTE, ETipoUsuario.VENDEDOR):
-                return
-            case (ETipoUsuario.VENDEDOR, ETipoUsuario.CLIENTE):
-                return
-            case (ETipoUsuario.ADMIN, _):
-                raise UsuarioTipoInvalidoError("Não é permitido mudar o tipo de um usuário ADMIN")
-            case (_, ETipoUsuario.ADMIN):
-                raise UsuarioTipoInvalidoError("Não é permitido mudar para o tipo ADMIN")
-            case _:
-                raise UsuarioTipoInvalidoError(
-                    f"Mudança de tipo de usuário de {tipo_atual} para {novo_tipo} não é permitida"
-                )
+        # Permitir todas as transições para o admin conforme solicitação
+        return
     async def atualizar_usuario(self, usuario_id: str, dto: AtualizarUsuarioDTO) -> Usuario:
         usuario_model = await self.usuario_repository.session.get(UsuarioModel, usuario_id)
         if not usuario_model:
@@ -147,6 +153,12 @@ class UsuarioService:
             raise DomainError(message="Usuário não encontrado", code=404)
         
         update_data = dto.model_dump(exclude_unset=True)
+        
+        if "imagem_url" in update_data and update_data["imagem_url"] != usuario_model.imagem_url:
+            if usuario_model.imagem_url:
+                from app.utils.storage import deletar_imagem_storage
+                deletar_imagem_storage(usuario_model.imagem_url)
+                
         for k, v in update_data.items():
             setattr(usuario_model, k, v)
         await self.usuario_repository.session.commit()

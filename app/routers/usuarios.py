@@ -114,6 +114,17 @@ class UsuariosRouter(APIRouter):
             usuario = await usuario_service.get_usuario_por_id(usuario_id)
             return map_usuario_publico(usuario).model_dump(mode="json")
         
+        @self.put("/{usuario_id}/tipo", summary="[ADMIN] Mudar Perfil do Usuário")
+        @require_roles([ETipoUsuario.ADMIN])
+        async def mudar_tipo(
+            usuario_id: str,
+            tipo: str = Body(..., embed=True),
+            current_user: Annotated[Usuario, Depends(get_current_user)] = None,
+            usuario_service: Annotated[UsuarioService, Depends(get_usuario_service)] = None
+        ):
+            novo_tipo = ETipoUsuario(tipo)
+            usuario = await usuario_service.mudar_tipo_usuario(usuario_id, novo_tipo)
+            return map_usuario_publico(usuario).model_dump(mode="json")
         
         @self.post("/", summary="[ADMIN] Criar Usuário", description="Permite a um administrador criar contas arbitrariamente.")
         @require_roles([ETipoUsuario.ADMIN])

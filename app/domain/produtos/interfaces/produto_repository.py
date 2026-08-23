@@ -16,6 +16,9 @@ class ProdutoRepository(ABC):
     async def find_by(self, by: str, value: str) -> Produto | None: ...
     
     @abstractmethod
+    async def update(self, produto: Produto) -> None: ...
+    
+    @abstractmethod
     async def delete(self, id: str) -> None: ...
 
     @abstractmethod

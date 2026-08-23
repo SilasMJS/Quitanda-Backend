@@ -96,3 +96,12 @@ class PedidosRouter(APIRouter):
                 motivo=body["motivo"],
             )
             return map_pedido(pedido).model_dump(mode="json")
+        @self.put("/{pedido_id}/entregar", summary="[APP] Entregar Pedido", description="Vendedor marca que o pedido foi entregue e finalizado com sucesso.")
+        @require_roles([ETipoUsuario.VENDEDOR])
+        async def entregar_pedido(
+            pedido_id: str,
+            current_user: Annotated[Usuario, Depends(get_current_user)],
+            pedido_service: Annotated[PedidoService, Depends(get_pedido_service)],
+        ):
+            pedido = await pedido_service.entregar_pedido(pedido_id, current_user.id)
+            return map_pedido(pedido).model_dump(mode="json")

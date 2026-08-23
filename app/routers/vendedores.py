@@ -9,7 +9,7 @@ from app.domain.vendedores.dto.horario_funcionamento_dtos import (
     CriarHorarioFuncionamentoDTO,
 )
 from app.domain.vendedores.dto.produto_vendedor_dto import AtualizarProdutoVendedorDTO, CriarProdutoVendedorDTO
-from app.domain.vendedores.dto.vendedores_dto import CriarVendedorDTO
+from app.domain.vendedores.dto.vendedores_dto import CriarVendedorDTO, AtualizarVendedorDTO
 from app.domain.vendedores.read_models import HorarioFuncionamentoReadInfo
 from app.domain.vendedores.vendedor_service import VendedorService
 
@@ -23,14 +23,14 @@ class VendedoresRouter(APIRouter):
         
     def registrar_rotas(self):
         
-        @self.get("/", summary="[WEB] Listar Vendedores", description="Exibe a lista pública de quitandas para os clientes.")
+        @self.get("/", summary="[WEB] Listar Vendedores", description="Exibe a lista pÃºblica de quitandas para os clientes.")
         async def listar_vendedores(
             vendedor_service: Annotated[VendedorService, Depends(get_vendedor_service)]
         ):
             vendedores = await vendedor_service.listar_todos_vendedores()
             return [v.model_dump(mode="json") for v in vendedores]
         
-        @self.post("/", summary="[APP] Criar Perfil de Vendedor", description="Cria um novo vendedor associado a um usuário existente. Se for CLIENTE, só pode criar para si mesmo.")
+        @self.post("/", summary="[APP] Criar Perfil de Vendedor", description="Cria um novo vendedor associado a um usuÃ¡rio existente. Se for CLIENTE, sÃ³ pode criar para si mesmo.")
         @require_roles([ETipoUsuario.ADMIN, ETipoUsuario.CLIENTE])
         async def criar_vendedor(
             body: Annotated[CriarVendedorDTO, Body()],
@@ -39,12 +39,27 @@ class VendedoresRouter(APIRouter):
         ):
             from fastapi import HTTPException
             if current_user.tipo != ETipoUsuario.ADMIN and body["usuario_id"] != current_user.id:
-                raise HTTPException(status_code=403, detail="Acesso negado: Você só pode criar um perfil de vendedor para si mesmo.")
+                raise HTTPException(status_code=403, detail="Acesso negado: VocÃª sÃ³ pode criar um perfil de vendedor para si mesmo.")
                 
             vendedor = await vendedor_service.criar_vendedor(body)
             return vendedor.model_dump(mode="json")
 
-        @self.get("/me/produtos", summary="[APP] Meus Produtos", description="Lista os produtos vinculados à quitanda do vendedor autenticado.")
+        @self.put("/me", summary="[APP] Atualizar Perfil de Vendedor", description="Atualiza os dados da quitanda do vendedor autenticado.")
+        @require_roles([ETipoUsuario.VENDEDOR])
+        async def atualizar_vendedor(
+            body: Annotated[AtualizarVendedorDTO, Body()],
+            current_user: Annotated[Usuario, Depends(get_current_user)],
+            vendedor_service: Annotated[VendedorService, Depends(get_vendedor_service)]
+        ):
+            from fastapi import HTTPException
+            vendedor_atual = await vendedor_service.get_meus_produtos_vendedor(current_user.id)
+            if not vendedor_atual:
+                raise HTTPException(status_code=404, detail="Perfil de vendedor não encontrado.")
+                
+            vendedor = await vendedor_service.atualizar_vendedor(vendedor_atual.id, body)
+            return vendedor.model_dump(mode="json")
+
+        @self.get("/me/produtos", summary="[APP] Meus Produtos", description="Lista os produtos vinculados Ã  quitanda do vendedor autenticado.")
         @require_roles([ETipoUsuario.VENDEDOR])
         async def listar_meus_produtos_vendedor(
             current_user: Annotated[Usuario, Depends(get_current_user)],
@@ -61,7 +76,7 @@ class VendedoresRouter(APIRouter):
             vendedor = await vendedor_service.get_produtos_vendedor_por_id(vendedor_id)
             return vendedor.model_dump(mode="json")
 
-        @self.post("/produtos", summary="[APP] Cadastrar Produto na Vitrine", description="Vincula um produto existente à quitanda do vendedor autenticado, definindo preço e estoque.")
+        @self.post("/produtos", summary="[APP] Cadastrar Produto na Vitrine", description="Vincula um produto existente Ã  quitanda do vendedor autenticado, definindo preÃ§o e estoque.")
         @require_roles([ETipoUsuario.VENDEDOR])
         async def cadastrar_produto_vendedor(
             body: Annotated[CriarProdutoVendedorDTO, Body()],
@@ -112,3 +127,4 @@ class VendedoresRouter(APIRouter):
         ):
             horario = await vendedor_service.atualizar_horario_funcionamento(current_user.id, horario_id, body)
             return horario.model_dump(mode="json")
+

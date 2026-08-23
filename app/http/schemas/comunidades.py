@@ -11,7 +11,7 @@ class ComunidadeResumoResponse(BaseModel):
     descricao_curta: str
     descricao_longa: str | None
     cor_tema: str
-    tipo: str
+    tipo_id: str | None = None
     imagem_url: str | None
     ativo: bool
     latitude: float | None = None
@@ -25,7 +25,7 @@ class ComunidadeDetalheResponse(BaseModel):
     descricao_curta: str
     descricao_longa: str | None
     cor_tema: str
-    tipo: str
+    tipo_id: str | None = None
     imagem_url: str | None
     ativo: bool
     endereco: Optional[Endereco] = None

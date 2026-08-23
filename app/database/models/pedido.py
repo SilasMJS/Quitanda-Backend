@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import DateTime, ForeignKey, Numeric
+from sqlalchemy import DateTime, ForeignKey, Numeric, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from . import Base
@@ -20,18 +20,20 @@ class PedidoModel(Base):
     status: Mapped[StatusPedido] = mapped_column(nullable=False, default=StatusPedido.PENDENTE, index=True)
     motivo_recusa: Mapped[str | None] = mapped_column(nullable=True)
     forma_pagamento: Mapped[str | None] = mapped_column(nullable=True)
-    data_retirada: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    data_retirada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     observacao: Mapped[str | None] = mapped_column(nullable=True)
     valor_total: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
-    criado_em: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
-    atualizado_em: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
-    aprovado_em: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    recusado_em: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=func.now())
+    atualizado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=func.now(), onupdate=func.now())
+    aprovado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    recusado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     itens: Mapped[list[PedidoItemModel]] = relationship(
         back_populates="pedido",
         cascade="all, delete-orphan",
     )
+    
+    cliente: Mapped["UsuarioModel"] = relationship(foreign_keys=[cliente_id])
 
 
 class PedidoItemModel(Base):
@@ -45,3 +47,4 @@ class PedidoItemModel(Base):
     valor_total_item: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
 
     pedido: Mapped[PedidoModel] = relationship(back_populates="itens")
+    produto_vendedor: Mapped["ProdutoVendedorModel"] = relationship(foreign_keys=[produto_vendedor_id])

@@ -19,6 +19,7 @@ class ProdutoVendedor(BaseModel):
     produto: Produto | None = None
     preco: Decimal
     estoque: int
+    imagem_url: str | None = None
     status: StatusProduto
     
     

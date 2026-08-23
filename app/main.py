@@ -40,6 +40,10 @@ app.add_middleware(
 from app.routers.public_web import PublicWebRouter
 from app.routers.uploads import UploadsRouter
 
+from app.routers.categorias import router as CategoriasRouter
+from app.routers.tipos_comunidades import router as TiposComunidadeRouter
+from app.routers.suporte import router as SuporteRouter
+
 app.include_router(AuthRouter())
 app.include_router(UsuariosRouter())
 app.include_router(VendedoresRouter())
@@ -49,6 +53,9 @@ app.include_router(PedidosRouter())
 app.include_router(PostagensRouter)
 app.include_router(PublicWebRouter)
 app.include_router(UploadsRouter())
+app.include_router(CategoriasRouter)
+app.include_router(TiposComunidadeRouter)
+app.include_router(SuporteRouter)
 
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException

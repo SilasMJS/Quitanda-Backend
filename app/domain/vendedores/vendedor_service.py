@@ -18,7 +18,7 @@ from uuid6 import uuid7
 
 from app.domain.produtos.produto_service import ProdutoService
 from app.domain.vendedores.dto.produto_vendedor_dto import AtualizarProdutoVendedorDTO, CriarProdutoVendedorDTO
-from app.domain.vendedores.dto.vendedores_dto import CriarVendedorDTO
+from app.domain.vendedores.dto.vendedores_dto import CriarVendedorDTO, AtualizarVendedorDTO
 from app.domain.vendedores.interfaces.vendedor_repository import VendedorRepository
 from app.domain.vendedores.produto_vendedor import ProdutoVendedor, StatusProduto
 from app.domain.vendedores.read_models import VendedorReadInfo
@@ -45,7 +45,8 @@ class VendedorService():
         await self.comunidade_service.get_comunidade_por_id(vendedorDTO['comunidade_id'])
         usuario = await self.usuario_service.get_usuario_por_id(vendedorDTO['usuario_id'])
 
-        await self.usuario_service.mudar_tipo_usuario(usuario.id, ETipoUsuario.VENDEDOR)
+        usuario.tipo = ETipoUsuario.VENDEDOR
+        await self.usuario_service.usuario_repository.update(usuario)
         
         try:
             await self.endereco_service.get_por_usuario(usuario.id)
@@ -60,6 +61,7 @@ class VendedorService():
             nome_fantasia_slug=slugify(vendedorDTO['nome_fantasia']),
             descricao=vendedorDTO.get('descricao'),
             chave_pix=vendedorDTO['chave_pix'],
+            imagem_url=vendedorDTO.get('imagem_url'),
         )
 
         await self.repository.save(vendedor)
@@ -69,6 +71,35 @@ class VendedorService():
             raise DomainError("Falha ao carregar vendedor criado", code=500)
 
         return vendedor_criado
+
+
+    async def atualizar_vendedor(self, vendedor_id: str, dto: AtualizarVendedorDTO) -> VendedorReadInfo:
+        from app.database.models.comunidade import VendedorModel
+        
+        vendedor = await self.repository.find_read_by_id_ativo(vendedor_id)
+        if not vendedor:
+            raise DomainError("Vendedor não encontrado", code=404)
+            
+        await self.comunidade_service.get_comunidade_por_id(dto['comunidade_id'])
+        
+        vendedor_model = await self.repository.session.get(VendedorModel, vendedor_id)
+        if not vendedor_model:
+            raise DomainError("Vendedor não encontrado no banco de dados", code=404)
+            
+        vendedor_model.nome_fantasia = dto['nome_fantasia']
+        vendedor_model.nome_fantasia_slug = slugify(dto['nome_fantasia'])
+        vendedor_model.descricao = dto.get('descricao')
+        vendedor_model.chave_pix = dto['chave_pix']
+        vendedor_model.comunidade_id = dto['comunidade_id']
+        if 'imagem_url' in dto:
+            if vendedor_model.imagem_url != dto['imagem_url']:
+                from app.utils.storage import deletar_imagem_storage
+                deletar_imagem_storage(vendedor_model.imagem_url)
+            vendedor_model.imagem_url = dto['imagem_url']
+        
+        await self.repository.session.commit()
+        
+        return await self.repository.find_read_by_id_ativo(vendedor_id)
 
     async def listar_todos_vendedores(self) -> list[VendedorReadInfo]:
         return await self.repository.get_todos_vendedores_ativos()

@@ -40,6 +40,15 @@ class ProdutoRepositoryImpl(ProdutoRepository):
         
         return Produto.model_validate(produto_model, from_attributes=True)
     
+    async def update(self, produto: Produto) -> None:
+        result = await self.session.execute(select(ProdutoModel).where(ProdutoModel.id == produto.id))
+        produto_model = result.scalars().first()
+        if produto_model:
+            produto_dict = produto.model_dump()
+            for key, value in produto_dict.items():
+                setattr(produto_model, key, value)
+            await self.session.commit()
+
     async def delete(self, id: str) -> None:
         result = await self.session.execute(select(ProdutoModel).where(ProdutoModel.id == id))
         produto_model = result.scalars().first()

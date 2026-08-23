@@ -16,9 +16,12 @@ class PedidoRepositoryImpl(PedidoRepository):
 
     async def save_many(self, pedidos: list[Pedido]) -> None:
         for pedido in pedidos:
-            pedido_model = PedidoModel(**pedido.model_dump(exclude={"itens"}, mode="python"))
+            pedido_model = PedidoModel(
+                **pedido.model_dump(exclude={"itens", "cliente_nome", "cliente_telefone"}, mode="python")
+            )
             pedido_model.itens = [
-                PedidoItemModel(**item.model_dump(mode="python")) for item in pedido.itens
+                PedidoItemModel(**item.model_dump(exclude={"produto_nome"}, mode="python")) 
+                for item in pedido.itens
             ]
             self.session.add(pedido_model)
 
@@ -28,18 +31,25 @@ class PedidoRepositoryImpl(PedidoRepository):
         result = await self.session.execute(
             select(PedidoModel)
             .where(PedidoModel.id == pedido_id)
-            .options(joinedload(PedidoModel.itens))
+            .options(
+                joinedload(PedidoModel.cliente),
+                joinedload(PedidoModel.itens).joinedload(PedidoItemModel.produto_vendedor).joinedload(ProdutoVendedorModel.produto)
+            )
         )
         pedido_model = result.unique().scalars().first()
         if not pedido_model:
             return None
-        return Pedido.model_validate(pedido_model, from_attributes=True)
+        return self._to_domain_list([pedido_model])[0]
 
     async def find_by_cliente_id(self, cliente_id: str) -> list[Pedido]:
         result = await self.session.execute(
             select(PedidoModel)
             .where(PedidoModel.cliente_id == cliente_id)
-            .options(joinedload(PedidoModel.itens))
+            .options(
+                joinedload(PedidoModel.cliente),
+                joinedload(PedidoModel.itens).joinedload(PedidoItemModel.produto_vendedor).joinedload(ProdutoVendedorModel.produto)
+            )
+            .order_by(PedidoModel.criado_em.desc())
         )
         return self._to_domain_list(result.unique().scalars().all())
 
@@ -47,12 +57,23 @@ class PedidoRepositoryImpl(PedidoRepository):
         result = await self.session.execute(
             select(PedidoModel)
             .where(PedidoModel.vendedor_id == vendedor_id)
-            .options(joinedload(PedidoModel.itens))
+            .options(
+                joinedload(PedidoModel.cliente),
+                joinedload(PedidoModel.itens).joinedload(PedidoItemModel.produto_vendedor).joinedload(ProdutoVendedorModel.produto)
+            )
+            .order_by(PedidoModel.criado_em.desc())
         )
         return self._to_domain_list(result.unique().scalars().all())
 
     async def find_all(self) -> list[Pedido]:
-        result = await self.session.execute(select(PedidoModel).options(joinedload(PedidoModel.itens)))
+        result = await self.session.execute(
+            select(PedidoModel)
+            .options(
+                joinedload(PedidoModel.cliente),
+                joinedload(PedidoModel.itens).joinedload(PedidoItemModel.produto_vendedor).joinedload(ProdutoVendedorModel.produto)
+            )
+            .order_by(PedidoModel.criado_em.desc())
+        )
         return self._to_domain_list(result.unique().scalars().all())
 
     async def update(self, pedido: Pedido) -> None:
@@ -112,4 +133,17 @@ class PedidoRepositoryImpl(PedidoRepository):
         ]
 
     def _to_domain_list(self, models: Iterable[PedidoModel]) -> list[Pedido]:
-        return [Pedido.model_validate(model, from_attributes=True) for model in models]
+        pedidos_domain = []
+        for model in models:
+            pedido = Pedido.model_validate(model, from_attributes=True)
+            if hasattr(model, "cliente") and model.cliente:
+                pedido.cliente_nome = model.cliente.nome
+                pedido.cliente_telefone = model.cliente.telefone
+            
+            for i, item_model in enumerate(model.itens):
+                if hasattr(item_model, "produto_vendedor") and item_model.produto_vendedor:
+                    if hasattr(item_model.produto_vendedor, "produto") and item_model.produto_vendedor.produto:
+                        pedido.itens[i].produto_nome = item_model.produto_vendedor.produto.nome
+            
+            pedidos_domain.append(pedido)
+        return pedidos_domain

@@ -10,6 +10,7 @@ from app.domain.vendedores.produto_vendedor import ProdutoVendedor, ProdutoVende
 from app.domain.vendedores.read_models import HorarioFuncionamentoReadInfo, VendedorReadInfo
 from app.domain.vendedores.vendedor import Vendedor
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from decimal import Decimal
 
 class VendedorRepositoryImpl(VendedorRepository):

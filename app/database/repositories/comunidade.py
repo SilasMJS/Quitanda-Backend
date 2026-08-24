@@ -16,7 +16,9 @@ class ComunidadeRepositoryImpl(ComunidadeRepository):
     async def update(self, comunidade: Comunidade) -> None:
         model = await self.session.get(ComunidadeModel, comunidade.id)
         if model:
-            for k, v in comunidade.model_dump().items():
+            # endereco/vendedores sao relacionamentos do SQLAlchemy, nao colunas:
+            # atribuir os dicts/listas retornados por model_dump() diretamente quebra o ORM.
+            for k, v in comunidade.model_dump(exclude={"endereco", "vendedores"}).items():
                 setattr(model, k, v)
             await self.session.commit()
 

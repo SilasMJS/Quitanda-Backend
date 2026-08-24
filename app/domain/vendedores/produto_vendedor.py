@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+﻿from pydantic import BaseModel
 from enum import Enum
 from decimal import Decimal
 
@@ -7,9 +7,9 @@ from app.domain.produtos.produto import Produto
 
 
 class StatusProduto(Enum):
-    DISPONIVEL = "disponivel"
-    INDISPONIVEL = "indisponivel"
-    ESGOTADO = "esgotado"
+    DISPONIVEL = "DISPONIVEL"
+    INDISPONIVEL = "INDISPONIVEL"
+    ESGOTADO = "ESGOTADO"
 
 
 class ProdutoVendedor(BaseModel):

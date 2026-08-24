@@ -40,6 +40,7 @@ class ProdutoVendedorComProdutoInfo(BaseModel):
     produto_id: str
     produto_nome: str
     produto_descricao: str
+    categoria_id: str | None = None
     imagem_url: str | None = None
     tipo_unidade: str
     preco: Decimal

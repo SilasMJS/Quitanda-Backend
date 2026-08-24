@@ -19,6 +19,7 @@ class ProdutoVendedorResponse(BaseModel):
     produto_id: str
     produto_nome: str
     produto_descricao: str
+    categoria_id: str | None = None
     imagem_url: str | None # Adicionado campo de imagem
     tipo_unidade: str
     preco: Decimal
@@ -43,4 +44,5 @@ class ProdutoComunidadeResponse(BaseModel):
     nome: str
     descricao: str
     tipo_unidade: str
+    categoria_id: str | None = None
     produtos_vendedores: list[ProdutoVendedorResponse]

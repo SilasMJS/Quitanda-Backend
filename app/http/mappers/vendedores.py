@@ -16,6 +16,7 @@ def map_produto_info_to_response(item: ProdutoVendedorComProdutoInfo) -> Produto
         produto_id=item.produto_id,
         produto_nome=item.produto_nome,
         produto_descricao=item.produto_descricao,
+        categoria_id=item.categoria_id,
         imagem_url=item.imagem_url,
         tipo_unidade=item.tipo_unidade,
         preco=item.preco,
@@ -65,6 +66,7 @@ def map_catalogo_comunidade(
                 nome=item.produto_nome,
                 descricao=item.produto_descricao,
                 tipo_unidade=item.tipo_unidade,
+                categoria_id=item.categoria_id,
                 produtos_vendedores=[],
             )
             agrupados[item.produto_id] = produto

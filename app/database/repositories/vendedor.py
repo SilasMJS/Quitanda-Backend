@@ -184,6 +184,7 @@ class VendedorRepositoryImpl(VendedorRepository):
                 ProdutoVendedorModel.produto_id,
                 ProdutoModel.nome,
                 ProdutoModel.descricao,
+                ProdutoModel.categoria_id,
                 case(
                     (ProdutoVendedorModel.imagem_url.is_not(None), ProdutoVendedorModel.imagem_url),
                     else_=ProdutoModel.imagem_url
@@ -217,6 +218,7 @@ class VendedorRepositoryImpl(VendedorRepository):
                 produto_id=row.produto_id,
                 produto_nome=row.nome,
                 produto_descricao=row.descricao,
+                categoria_id=row.categoria_id,
                 imagem_url=row.imagem_url or "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500",
                 tipo_unidade=row.tipo_unidade if isinstance(row.tipo_unidade, str) else row.tipo_unidade.value,
                 preco=row.preco,

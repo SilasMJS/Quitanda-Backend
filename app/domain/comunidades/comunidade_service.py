@@ -1,3 +1,5 @@
+from app.domain.atividades.atividade import TipoAtividade
+from app.domain.atividades.atividade_service import AtividadeService
 from app.domain.comunidades.comunidade import Comunidade
 from app.domain.comunidades.comunidade_errors import ComunidadeNotFoundError
 from app.domain.comunidades.dto.criar_comunidade_dto import CriarComunidadeDTO
@@ -10,9 +12,10 @@ from uuid6 import uuid7
 
 
 class ComunidadeService:
-    def __init__(self, repository: ComunidadeRepository, endereco_service: EnderecoService) -> None:
+    def __init__(self, repository: ComunidadeRepository, endereco_service: EnderecoService, atividade_service: AtividadeService) -> None:
         self.repository = repository
         self.endereco_service = endereco_service
+        self.atividade_service = atividade_service
 
 
     async def get_comunidade_por_id(self, comunidade_id: str) -> Comunidade:
@@ -42,7 +45,11 @@ class ComunidadeService:
             comunidade.id,
             criar_comunidade_dto["endereco"],
         )
-        
+        await self.atividade_service.registrar(
+            TipoAtividade.COMUNIDADE_CRIADA,
+            f"Nova comunidade: {comunidade.nome}",
+        )
+
         return comunidade
 
     async def atualizar_comunidade(self, comunidade_id: str, dto: AtualizarComunidadeDTO) -> Comunidade:

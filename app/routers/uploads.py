@@ -1,7 +1,7 @@
-import os
-import shutil
 from uuid import uuid4
 from fastapi import APIRouter, UploadFile, File, HTTPException
+
+from app.utils.storage import salvar_imagem
 
 class UploadsRouter(APIRouter):
     def __init__(self, *args, **kwargs):
@@ -21,26 +21,17 @@ class UploadsRouter(APIRouter):
             file.file.seek(0, 2)
             file_size = file.file.tell()
             file.file.seek(0)
-            
+
             if file_size > MAX_SIZE:
                 raise HTTPException(status_code=413, detail="O arquivo excede o limite de 20MB.")
-
-            # Garantir pasta
-            pasta_destino = os.path.join("storage", tipo)
-            os.makedirs(pasta_destino, exist_ok=True)
 
             # Extrair extensão
             ext = file.filename.split('.')[-1] if '.' in file.filename else 'jpg'
             novo_nome = f"{uuid4().hex}.{ext}"
-            caminho_completo = os.path.join(pasta_destino, novo_nome)
 
-            # Salvar arquivo
             try:
-                with open(caminho_completo, "wb") as buffer:
-                    shutil.copyfileobj(file.file, buffer)
-            except Exception as e:
+                url = await salvar_imagem(tipo, novo_nome, file.file, file.content_type)
+            except Exception:
                 raise HTTPException(status_code=500, detail="Erro ao salvar o arquivo.")
 
-            # Construir URL da imagem
-            # Retornamos o caminho relativo para ser concatenado com a baseURL do servidor no frontend
-            return {"url": f"/storage/{tipo}/{novo_nome}"}
+            return {"url": url}

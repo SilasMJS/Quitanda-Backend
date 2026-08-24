@@ -43,6 +43,7 @@ from app.routers.uploads import UploadsRouter
 from app.routers.categorias import router as CategoriasRouter
 from app.routers.tipos_comunidades import router as TiposComunidadeRouter
 from app.routers.suporte import router as SuporteRouter
+from app.routers.atividades import AtividadesRouter
 
 app.include_router(AuthRouter())
 app.include_router(UsuariosRouter())
@@ -56,6 +57,7 @@ app.include_router(UploadsRouter())
 app.include_router(CategoriasRouter)
 app.include_router(TiposComunidadeRouter)
 app.include_router(SuporteRouter)
+app.include_router(AtividadesRouter())
 
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException

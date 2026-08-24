@@ -10,5 +10,11 @@ class CriarEnderecoDTO(TypedDict):
     numero: Annotated[str, Field(..., description="Numero", examples=["123"])]
     bairro: Annotated[str, Field(..., description="Bairro", examples=["Centro"])]
     estado: Annotated[str, Field(..., description="Estado", examples=["SP"])]
-    latitude: Annotated[float, Field(..., description="Latitude", examples=[-23.55052])]
-    longitude: Annotated[float, Field(..., description="Longitude", examples=[-46.633308])]
+    latitude: Annotated[
+        float | None,
+        Field(None, description="Latitude. Se omitida, é calculada automaticamente a partir do endereço.", examples=[-23.55052]),
+    ]
+    longitude: Annotated[
+        float | None,
+        Field(None, description="Longitude. Se omitida, é calculada automaticamente a partir do endereço.", examples=[-46.633308]),
+    ]

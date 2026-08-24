@@ -1,4 +1,6 @@
 
+from app.domain.atividades.atividade import TipoAtividade
+from app.domain.atividades.atividade_service import AtividadeService
 from app.domain.comunidades.comunidade_service import ComunidadeService
 from app.domain.vendedores.dto.horario_funcionamento_dtos import (
     AtualizarHorarioFuncionamentoDTO,
@@ -34,12 +36,14 @@ class VendedorService():
         usuario_service: UsuarioService,
         endereco_service: EnderecoService,
         produto_service: ProdutoService,
+        atividade_service: AtividadeService,
     ) -> None:
         self.repository = repository
         self.comunidade_service = comunidade_service
         self.usuario_service = usuario_service
         self.endereco_service = endereco_service
         self.produto_service = produto_service
+        self.atividade_service = atividade_service
 
     async def criar_vendedor(self, vendedorDTO: CriarVendedorDTO) -> VendedorReadInfo:
         await self.comunidade_service.get_comunidade_por_id(vendedorDTO['comunidade_id'])
@@ -69,6 +73,11 @@ class VendedorService():
         vendedor_criado = await self.repository.find_read_by_usuario_id(usuario.id)
         if not vendedor_criado:
             raise DomainError("Falha ao carregar vendedor criado", code=500)
+
+        await self.atividade_service.registrar(
+            TipoAtividade.VENDEDOR_CRIADO,
+            f"Novo vendedor: {vendedor.nome_fantasia}",
+        )
 
         return vendedor_criado
 

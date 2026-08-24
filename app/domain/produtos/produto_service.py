@@ -1,5 +1,7 @@
 
 
+from app.domain.atividades.atividade import TipoAtividade
+from app.domain.atividades.atividade_service import AtividadeService
 from app.domain.produtos.dto.criar_produto_dto import CriarProdutoDTO
 from app.domain.produtos.interfaces.produto_repository import ProdutoRepository
 from app.domain.produtos.produto import Produto
@@ -8,10 +10,11 @@ from uuid6 import uuid7
 
 
 class ProdutoService:
-    def __init__(self, produto_repository: ProdutoRepository):
+    def __init__(self, produto_repository: ProdutoRepository, atividade_service: AtividadeService):
         self.produto_repository = produto_repository
-        
-        
+        self.atividade_service = atividade_service
+
+
     async def criar_produto(self, produto_dto: CriarProdutoDTO) -> Produto:
         produto = Produto(
             id=str(uuid7()),
@@ -21,9 +24,13 @@ class ProdutoService:
             categoria_id=produto_dto.get("categoria_id"),
             imagem_url=produto_dto.get("imagem_url"),
         )
-        
+
         await self.produto_repository.save(produto)
-        
+        await self.atividade_service.registrar(
+            TipoAtividade.PRODUTO_CRIADO,
+            f"Novo produto no catálogo: {produto.nome}",
+        )
+
         return produto
 
     async def get_produto_por_id(self, produto_id: str) -> Produto:

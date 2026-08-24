@@ -25,14 +25,16 @@ class VendedorRepositoryImpl(VendedorRepository):
     
     async def find_read_by_id_ativo(self, vendedor_id: str) -> VendedorReadInfo | None:
         result = await self.session.execute(
-            select(VendedorModel)
+            select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
             .where(VendedorModel.id == vendedor_id)
             .where(UsuarioModel.ativo == True)
         )
-        vendedor_model = result.scalars().first()
-        if not vendedor_model:
+        row = result.first()
+        if not row:
             return None
+        vendedor_model, latitude, longitude = row
 
         return VendedorReadInfo(
             id=vendedor_model.id,
@@ -43,17 +45,21 @@ class VendedorRepositoryImpl(VendedorRepository):
                 chave_pix=vendedor_model.chave_pix,
             descricao=vendedor_model.descricao,
             imagem_url=vendedor_model.imagem_url,
+            latitude=latitude,
+            longitude=longitude,
             horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
         )
 
     async def find_read_by_usuario_id(self, usuario_id: str) -> VendedorReadInfo | None:
         result = await self.session.execute(
-            select(VendedorModel)
+            select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
+            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
             .where(VendedorModel.usuario_id == usuario_id)
         )
-        vendedor_model = result.scalars().first()
-        if not vendedor_model:
+        row = result.first()
+        if not row:
             return None
+        vendedor_model, latitude, longitude = row
 
         return VendedorReadInfo(
             id=vendedor_model.id,
@@ -63,6 +69,8 @@ class VendedorRepositoryImpl(VendedorRepository):
             nome_fantasia_slug=vendedor_model.nome_fantasia_slug,
                 chave_pix=vendedor_model.chave_pix,
             descricao=vendedor_model.descricao,
+            latitude=latitude,
+            longitude=longitude,
             horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
         )
 
@@ -71,13 +79,13 @@ class VendedorRepositoryImpl(VendedorRepository):
             select(HorarioFuncionamentoModel.id).where(HorarioFuncionamentoModel.vendedor_id == VendedorModel.id)
         )
         result = await self.session.execute(
-            select(VendedorModel)
+            select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
             .where(VendedorModel.comunidade_id == comunidade_id)
             .where(UsuarioModel.ativo.is_(True))
             .where(vendedor_tem_horario)
         )
-        vendedores = result.scalars().all()
         return [
             VendedorReadInfo(
                 id=vendedor_model.id,
@@ -88,18 +96,20 @@ class VendedorRepositoryImpl(VendedorRepository):
                 chave_pix=vendedor_model.chave_pix,
                 descricao=vendedor_model.descricao,
                 imagem_url=vendedor_model.imagem_url,
+                latitude=latitude,
+                longitude=longitude,
                 horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
             )
-            for vendedor_model in vendedores
+            for vendedor_model, latitude, longitude in result.all()
         ]
 
     async def get_todos_vendedores_ativos(self) -> list[VendedorReadInfo]:
         result = await self.session.execute(
-            select(VendedorModel)
+            select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
             .where(UsuarioModel.ativo.is_(True))
         )
-        vendedores = result.scalars().all()
         return [
             VendedorReadInfo(
                 id=vendedor_model.id,
@@ -110,9 +120,11 @@ class VendedorRepositoryImpl(VendedorRepository):
                 chave_pix=vendedor_model.chave_pix,
                 descricao=vendedor_model.descricao,
                 imagem_url=vendedor_model.imagem_url,
+                latitude=latitude,
+                longitude=longitude,
                 horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),
             )
-            for vendedor_model in vendedores
+            for vendedor_model, latitude, longitude in result.all()
         ]
 
     async def get_produtos_vendedor_ordenado(self, vendedor_id: str) -> list[ProdutoVendedorComProdutoInfo]:

@@ -59,6 +59,17 @@ class VendedoresRouter(APIRouter):
             vendedor = await vendedor_service.atualizar_vendedor(vendedor_atual.id, body)
             return vendedor.model_dump(mode="json")
 
+        @self.put("/{vendedor_id}", summary="[ADMIN] Atualizar Vendedor", description="Atualiza os dados de qualquer vendedor pelo ID.")
+        @require_roles([ETipoUsuario.ADMIN])
+        async def atualizar_vendedor_por_id(
+            vendedor_id: str,
+            body: Annotated[AtualizarVendedorDTO, Body()],
+            current_user: Annotated[Usuario, Depends(get_current_user)],
+            vendedor_service: Annotated[VendedorService, Depends(get_vendedor_service)]
+        ):
+            vendedor = await vendedor_service.atualizar_vendedor(vendedor_id, body)
+            return vendedor.model_dump(mode="json")
+
         @self.get("/me/produtos", summary="[APP] Meus Produtos", description="Lista os produtos vinculados Ã  quitanda do vendedor autenticado.")
         @require_roles([ETipoUsuario.VENDEDOR])
         async def listar_meus_produtos_vendedor(

@@ -31,7 +31,7 @@ class ComunidadesRouter(APIRouter):
             comunidade_service: Annotated[ComunidadeService, Depends(get_comunidade_service)],
         ):
             comunidade = await comunidade_service.atualizar_comunidade(comunidade_id, body)
-            return map_comunidade(comunidade).model_dump(mode="json")
+            return map_comunidade_resumo(comunidade).model_dump(mode="json")
 
         @self.get("/", description="Lista todas as comunidades ativas")
         async def listar_comunidades(

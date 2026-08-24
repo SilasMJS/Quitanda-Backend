@@ -1,6 +1,7 @@
 import bcrypt
 from fastapi.exceptions import RequestValidationError
 from uuid6 import uuid7
+from app.database.models.usuario import UsuarioModel
 from app.domain.error import DomainError
 
 from app.domain.usuarios.interfaces.usurario_repository import UsuarioRepository

@@ -9,7 +9,6 @@ from app.domain.pedidos.dto.criar_pedido_publico_dto import CriarPedidoPublicoDT
 from app.domain.pedidos.interfaces.pedido_repository import PedidoRepository
 from app.domain.pedidos.pedido import Pedido, PedidoItem, StatusPedido
 from app.domain.pedidos.pedido_errors import (
-    PedidoComunidadeInvalidaError,
     PedidoItensInvalidosError,
     PedidoNotFoundError,
     PedidoProdutoVendedorInvalidoError,
@@ -57,12 +56,12 @@ class PedidoService:
         if len(infos) != len(produto_vendedor_ids):
             raise PedidoProdutoVendedorInvalidoError("Um ou mais produto_vendedor_id sao invalidos")
 
-        comunidades = {info.comunidade_id for info in infos}
-        if len(comunidades) > 1:
-            raise PedidoComunidadeInvalidaError()
-
         infos_por_id = {info.produto_vendedor_id: info for info in infos}
         itens_por_vendedor: dict[str, list[PedidoItem]] = {}
+        # Um pedido eh criado por vendedor (cada um aprova e entrega o seu
+        # separadamente), entao a comunidade tambem eh por vendedor - nao
+        # ha necessidade de todos os itens virem da mesma comunidade.
+        comunidade_id_por_vendedor: dict[str, str | None] = {}
 
         for produto_vendedor_id, quantidade in quantidade_por_produto_vendedor.items():
             info = infos_por_id[produto_vendedor_id]
@@ -86,9 +85,9 @@ class PedidoService:
                 valor_total_item=Decimal(info.preco) * Decimal(quantidade),
             )
             itens_por_vendedor.setdefault(info.vendedor_id, []).append(item)
+            comunidade_id_por_vendedor[info.vendedor_id] = info.comunidade_id
 
         pedidos: list[Pedido] = []
-        comunidade_id = comunidades.pop() if comunidades else None
 
         for vendedor_id, itens in itens_por_vendedor.items():
             agora = datetime.now(timezone.utc)
@@ -96,7 +95,7 @@ class PedidoService:
                 id=str(uuid7()),
                 cliente_id=cliente.id,
                 vendedor_id=vendedor_id,
-                comunidade_id=comunidade_id,
+                comunidade_id=comunidade_id_por_vendedor.get(vendedor_id),
                 status=StatusPedido.PENDENTE,
                 motivo_recusa=None,
                 forma_pagamento=dto.get("forma_pagamento"),

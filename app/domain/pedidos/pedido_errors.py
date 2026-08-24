@@ -11,15 +11,6 @@ class PedidoItensInvalidosError(DomainError):
         super().__init__(message, code)
 
 
-class PedidoComunidadeInvalidaError(DomainError):
-    def __init__(
-        self,
-        message: str = "Nao e permitido misturar produtos de comunidades diferentes no mesmo checkout",
-        code: int = 400,
-    ):
-        super().__init__(message, code)
-
-
 class PedidoProdutoVendedorInvalidoError(DomainError):
     def __init__(
         self,

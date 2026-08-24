@@ -1,4 +1,4 @@
-
+﻿
 
 
 from enum import Enum
@@ -7,14 +7,14 @@ from pydantic import BaseModel
 
 
 class TipoUnidade(Enum):
-    KG = "kg"
-    UNIDADE = "unidade"
-    LITRO = "litro"
-    PACOTE = "pacote"
-    CAIXA = "caixa"
-    MACO = "maco"
-    FARDO = "fardo"
-    BANDEJA = "bandeja"
+    KG = "KG"
+    UNIDADE = "UNIDADE"
+    LITRO = "LITRO"
+    PACOTE = "PACOTE"
+    CAIXA = "CAIXA"
+    MACO = "MACO"
+    FARDO = "FARDO"
+    BANDEJA = "BANDEJA"
 
 class Produto(BaseModel):
     id: str

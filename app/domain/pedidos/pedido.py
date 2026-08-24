@@ -1,4 +1,4 @@
-
+﻿
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 
 
 class StatusPedido(str, Enum):
-    PENDENTE = "pendente"
-    APROVADO = "aprovado"
-    RECUSADO = "recusado"
-    ENTREGUE = "entregue"
+    PENDENTE = "PENDENTE"
+    APROVADO = "APROVADO"
+    RECUSADO = "RECUSADO"
+    ENTREGUE = "ENTREGUE"
 
 
 class ProdutoVendedorPedidoInfo(BaseModel):

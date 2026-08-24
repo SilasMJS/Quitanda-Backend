@@ -1,15 +1,15 @@
-from pydantic import BaseModel
+﻿from pydantic import BaseModel
 from enum import Enum
 from datetime import datetime
 
 class TipoTicket(str, Enum):
     SUGESTAO_PRODUTO = "sugestao_produto"
-    DUVIDA = "duvida"
+    DUVIDA = "DUVIDA"
     BUG = "bug"
     OUTRO = "outro"
 
 class StatusTicket(str, Enum):
-    ABERTO = "aberto"
+    ABERTO = "ABERTO"
     RESPONDIDO = "respondido"
     RESOLVIDO = "resolvido"
 

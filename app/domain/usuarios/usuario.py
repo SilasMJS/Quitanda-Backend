@@ -1,12 +1,12 @@
-from enum import Enum
+﻿from enum import Enum
 
 from pydantic import BaseModel, EmailStr, Field
 
 
 class ETipoUsuario(Enum):
-    ADMIN = "admin"
-    CLIENTE = "cliente"
-    VENDEDOR = "vendedor"
+    ADMIN = "ADMIN"
+    CLIENTE = "CLIENTE"
+    VENDEDOR = "VENDEDOR"
 
 
 class Usuario(BaseModel):

@@ -74,7 +74,7 @@ class VendedorRepositoryImpl(VendedorRepository):
             select(VendedorModel)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
             .where(VendedorModel.comunidade_id == comunidade_id)
-            .where(UsuarioModel.ativo.is_(True)).options(selectinload(VendedorModel.horarios_funcionamento))
+            .where(UsuarioModel.ativo.is_(True))
             .where(vendedor_tem_horario)
         )
         vendedores = result.scalars().all()
@@ -97,7 +97,7 @@ class VendedorRepositoryImpl(VendedorRepository):
         result = await self.session.execute(
             select(VendedorModel)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
-            .where(UsuarioModel.ativo.is_(True)).options(selectinload(VendedorModel.horarios_funcionamento))
+            .where(UsuarioModel.ativo.is_(True))
         )
         vendedores = result.scalars().all()
         return [
@@ -185,7 +185,7 @@ class VendedorRepositoryImpl(VendedorRepository):
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
             .join(ProdutoModel, ProdutoModel.id == ProdutoVendedorModel.produto_id)
             .where(VendedorModel.comunidade_id == comunidade_id)
-            .where(UsuarioModel.ativo.is_(True)).options(selectinload(VendedorModel.horarios_funcionamento))
+            .where(UsuarioModel.ativo.is_(True))
             .where(ProdutoVendedorModel.ativo.is_(True))
             .order_by(
                 ProdutoModel.nome,

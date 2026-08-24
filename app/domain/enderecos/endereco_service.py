@@ -23,6 +23,12 @@ class EnderecoService:
             raise EnderecoNotFoundError("Endereco da comunidade nao encontrado")
         return endereco
 
+    async def get_por_vendedor(self, vendedor_id: str) -> Endereco:
+        endereco = await self.repository.find_by_vendedor_id(vendedor_id)
+        if not endereco:
+            raise EnderecoNotFoundError("Endereco do vendedor nao encontrado")
+        return endereco
+
     async def _resolver_coordenadas(self, dto: CriarEnderecoDTO) -> tuple[float | None, float | None]:
         latitude, longitude = dto.get("latitude"), dto.get("longitude")
 
@@ -100,6 +106,41 @@ class EnderecoService:
             id=str(uuid7()),
             usuario_id=None,
             comunidade_id=comunidade_id,
+            latitude=latitude,
+            longitude=longitude,
+            cep=dto["cep"],
+            cidade=dto["cidade"],
+            rua=dto["rua"],
+            numero=dto["numero"],
+            bairro=dto["bairro"],
+            estado=dto["estado"],
+        )
+        await self.repository.save(endereco)
+        return endereco
+
+    async def criar_ou_atualizar_para_vendedor(self, vendedor_id: str, dto: CriarEnderecoDTO) -> Endereco:
+        latitude, longitude = await self._resolver_coordenadas(dto)
+
+        existente = await self.repository.find_by_vendedor_id(vendedor_id)
+        if existente:
+            endereco = existente.model_copy(update={
+                "latitude": latitude,
+                "longitude": longitude,
+                "cep": dto["cep"],
+                "cidade": dto["cidade"],
+                "rua": dto["rua"],
+                "numero": dto["numero"],
+                "bairro": dto["bairro"],
+                "estado": dto["estado"],
+            })
+            await self.repository.update(endereco)
+            return endereco
+
+        endereco = Endereco(
+            id=str(uuid7()),
+            usuario_id=None,
+            comunidade_id=None,
+            vendedor_id=vendedor_id,
             latitude=latitude,
             longitude=longitude,
             cep=dto["cep"],

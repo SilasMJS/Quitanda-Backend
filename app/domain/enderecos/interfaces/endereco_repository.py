@@ -15,3 +15,6 @@ class EnderecoRepository(ABC):
 
     @abstractmethod
     async def find_by_comunidade_id(self, comunidade_id: str) -> Endereco | None: ...
+
+    @abstractmethod
+    async def find_by_vendedor_id(self, vendedor_id: str) -> Endereco | None: ...

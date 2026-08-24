@@ -37,3 +37,10 @@ class EnderecoRepositoryImpl(EnderecoRepository):
         )
         endereco_model = result.scalars().first()
         return Endereco.model_validate(endereco_model, from_attributes=True) if endereco_model else None
+
+    async def find_by_vendedor_id(self, vendedor_id: str) -> Endereco | None:
+        result = await self.session.execute(
+            select(EnderecoModel).where(EnderecoModel.vendedor_id == vendedor_id)
+        )
+        endereco_model = result.scalars().first()
+        return Endereco.model_validate(endereco_model, from_attributes=True) if endereco_model else None

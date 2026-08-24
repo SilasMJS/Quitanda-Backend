@@ -1,8 +1,10 @@
 from typing import Annotated
 from fastapi import APIRouter, Body, Depends
 
-from app.dependencies import get_current_user, get_vendedor_service
+from app.dependencies import get_current_user, get_endereco_service, get_vendedor_service
 from app.domain.auth.decorators.authorization import require_roles
+from app.domain.enderecos.dto.criar_endereco_dto import CriarEnderecoDTO
+from app.domain.enderecos.endereco_service import EnderecoService
 from app.domain.usuarios.usuario import ETipoUsuario, Usuario
 from app.domain.vendedores.dto.horario_funcionamento_dtos import (
     AtualizarHorarioFuncionamentoDTO,
@@ -12,6 +14,7 @@ from app.domain.vendedores.dto.produto_vendedor_dto import AtualizarProdutoVende
 from app.domain.vendedores.dto.vendedores_dto import CriarVendedorDTO, AtualizarVendedorDTO
 from app.domain.vendedores.read_models import HorarioFuncionamentoReadInfo
 from app.domain.vendedores.vendedor_service import VendedorService
+from app.http.mappers.enderecos import map_endereco
 
 
 class VendedoresRouter(APIRouter):
@@ -69,6 +72,41 @@ class VendedoresRouter(APIRouter):
         ):
             vendedor = await vendedor_service.atualizar_vendedor(vendedor_id, body)
             return vendedor.model_dump(mode="json")
+
+        @self.get("/{vendedor_id}/endereco", description="Endereco do ponto de venda do vendedor")
+        async def obter_endereco_vendedor(
+            vendedor_id: str,
+            endereco_service: Annotated[EnderecoService, Depends(get_endereco_service)],
+        ):
+            endereco = await endereco_service.get_por_vendedor(vendedor_id)
+            return map_endereco(endereco).model_dump(mode="json")
+
+        @self.put("/me/endereco", summary="[APP] Atualizar Endereco da Minha Quitanda", description="Cria ou atualiza o endereco do ponto de venda do vendedor autenticado.")
+        @require_roles([ETipoUsuario.VENDEDOR])
+        async def atualizar_endereco_meu_vendedor(
+            body: Annotated[CriarEnderecoDTO, Body()],
+            current_user: Annotated[Usuario, Depends(get_current_user)],
+            vendedor_service: Annotated[VendedorService, Depends(get_vendedor_service)],
+            endereco_service: Annotated[EnderecoService, Depends(get_endereco_service)],
+        ):
+            from fastapi import HTTPException
+            vendedor_atual = await vendedor_service.get_meus_produtos_vendedor(current_user.id)
+            if not vendedor_atual:
+                raise HTTPException(status_code=404, detail="Perfil de vendedor não encontrado.")
+
+            endereco = await endereco_service.criar_ou_atualizar_para_vendedor(vendedor_atual.id, body)
+            return map_endereco(endereco).model_dump(mode="json")
+
+        @self.put("/{vendedor_id}/endereco", summary="[ADMIN] Atualizar Endereco do Vendedor", description="Cria ou atualiza o endereco do ponto de venda de qualquer vendedor pelo ID.")
+        @require_roles([ETipoUsuario.ADMIN])
+        async def atualizar_endereco_vendedor_por_id(
+            vendedor_id: str,
+            body: Annotated[CriarEnderecoDTO, Body()],
+            current_user: Annotated[Usuario, Depends(get_current_user)],
+            endereco_service: Annotated[EnderecoService, Depends(get_endereco_service)],
+        ):
+            endereco = await endereco_service.criar_ou_atualizar_para_vendedor(vendedor_id, body)
+            return map_endereco(endereco).model_dump(mode="json")
 
         @self.get("/me/produtos", summary="[APP] Meus Produtos", description="Lista os produtos vinculados Ã  quitanda do vendedor autenticado.")
         @require_roles([ETipoUsuario.VENDEDOR])

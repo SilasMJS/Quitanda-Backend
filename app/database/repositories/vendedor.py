@@ -27,7 +27,7 @@ class VendedorRepositoryImpl(VendedorRepository):
         result = await self.session.execute(
             select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
-            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.vendedor_id == VendedorModel.id)
             .where(VendedorModel.id == vendedor_id)
             .where(UsuarioModel.ativo == True)
         )
@@ -53,7 +53,7 @@ class VendedorRepositoryImpl(VendedorRepository):
     async def find_read_by_usuario_id(self, usuario_id: str) -> VendedorReadInfo | None:
         result = await self.session.execute(
             select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
-            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.vendedor_id == VendedorModel.id)
             .where(VendedorModel.usuario_id == usuario_id)
         )
         row = result.first()
@@ -81,7 +81,7 @@ class VendedorRepositoryImpl(VendedorRepository):
         result = await self.session.execute(
             select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
-            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.vendedor_id == VendedorModel.id)
             .where(VendedorModel.comunidade_id == comunidade_id)
             .where(UsuarioModel.ativo.is_(True))
             .where(vendedor_tem_horario)
@@ -107,7 +107,7 @@ class VendedorRepositoryImpl(VendedorRepository):
         result = await self.session.execute(
             select(VendedorModel, EnderecoModel.latitude, EnderecoModel.longitude)
             .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
-            .outerjoin(EnderecoModel, EnderecoModel.usuario_id == VendedorModel.usuario_id)
+            .outerjoin(EnderecoModel, EnderecoModel.vendedor_id == VendedorModel.id)
             .where(UsuarioModel.ativo.is_(True))
         )
         return [

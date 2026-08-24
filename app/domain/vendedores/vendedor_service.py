@@ -6,7 +6,6 @@ from app.domain.vendedores.dto.horario_funcionamento_dtos import (
     AtualizarHorarioFuncionamentoDTO,
     CriarHorarioFuncionamentoDTO,
 )
-from app.domain.enderecos.endereco_errors import EnderecoNotFoundError
 from app.domain.enderecos.endereco_service import EnderecoService
 from app.domain.error import DomainError
 from app.domain.usuarios.services.usuario_service import UsuarioService
@@ -51,11 +50,6 @@ class VendedorService():
 
         usuario.tipo = ETipoUsuario.VENDEDOR
         await self.usuario_service.usuario_repository.update(usuario)
-        
-        try:
-            await self.endereco_service.get_por_usuario(usuario.id)
-        except EnderecoNotFoundError:
-            raise DomainError("O usuario deve ter endereco cadastrado para se tornar um vendedor")
 
         vendedor = Vendedor(
             id=str(uuid7()),

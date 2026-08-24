@@ -45,6 +45,14 @@ async def listar_produtos_comunidade_publico(
     return [produto.model_dump(mode="json") for produto in produtos]
 
 
+@PublicWebRouter.get("/produtos", description="Lista todos os produtos à venda na plataforma, de todas as comunidades")
+async def listar_todos_produtos_publico(
+    vendedor_service: Annotated[VendedorService, Depends(get_vendedor_service)],
+):
+    produtos = await vendedor_service.get_todos_produtos()
+    return [produto.model_dump(mode="json") for produto in produtos]
+
+
 @PublicWebRouter.post("/checkout", description="Realiza pedido sem login informando pagamento e retirada")
 async def realizar_checkout_publico(
     body: Annotated[CriarPedidoPublicoDTO, Body()],

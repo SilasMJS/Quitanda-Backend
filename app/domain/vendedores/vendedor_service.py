@@ -231,6 +231,10 @@ class VendedorService():
         produtos_vendedores = await self.repository.get_produtos_vendedores_por_comunidade(comunidade_id)
         return map_catalogo_comunidade(produtos_vendedores)
 
+    async def get_todos_produtos(self) -> list[ProdutoComunidadeResponse]:
+        produtos_vendedores = await self.repository.get_todos_produtos_vendedores()
+        return map_catalogo_comunidade(produtos_vendedores)
+
     async def get_produtos_vendedor_por_id(self, vendedor_id: str) -> VendedorComProdutosResponse:
         vendedor = await self.repository.find_read_by_id_ativo(vendedor_id)
         if not vendedor:

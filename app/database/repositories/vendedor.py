@@ -127,6 +127,51 @@ class VendedorRepositoryImpl(VendedorRepository):
             for vendedor_model, latitude, longitude in result.all()
         ]
 
+    async def get_todos_produtos_vendedores(self) -> list[ProdutoVendedorComProdutoInfo]:
+        result = await self.session.execute(
+            select(
+                ProdutoVendedorModel.id,
+                ProdutoVendedorModel.vendedor_id,
+                VendedorModel.nome_fantasia.label("vendedor_nome"),
+                ProdutoVendedorModel.produto_id,
+                ProdutoModel.nome,
+                ProdutoModel.descricao,
+                ProdutoModel.categoria_id,
+                case(
+                    (ProdutoVendedorModel.imagem_url.is_not(None), ProdutoVendedorModel.imagem_url),
+                    else_=ProdutoModel.imagem_url
+                ).label("imagem_url"),
+                ProdutoModel.tipo_unidade,
+                ProdutoVendedorModel.preco,
+                ProdutoVendedorModel.estoque,
+                ProdutoVendedorModel.status,
+            )
+            .join(VendedorModel, VendedorModel.id == ProdutoVendedorModel.vendedor_id)
+            .join(UsuarioModel, UsuarioModel.id == VendedorModel.usuario_id)
+            .join(ProdutoModel, ProdutoModel.id == ProdutoVendedorModel.produto_id)
+            .where(UsuarioModel.ativo.is_(True))
+            .where(ProdutoVendedorModel.ativo.is_(True))
+            .order_by(ProdutoVendedorModel.id.desc())
+        )
+
+        return [
+            ProdutoVendedorComProdutoInfo(
+                produto_vendedor_id=row.id,
+                vendedor_id=row.vendedor_id,
+                vendedor_nome=row.vendedor_nome,
+                produto_id=row.produto_id,
+                produto_nome=row.nome,
+                produto_descricao=row.descricao,
+                categoria_id=row.categoria_id,
+                imagem_url=row.imagem_url or "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500",
+                tipo_unidade=row.tipo_unidade if isinstance(row.tipo_unidade, str) else row.tipo_unidade.value,
+                preco=row.preco,
+                estoque=row.estoque,
+                status=row.status if isinstance(row.status, str) else row.status.value,
+            )
+            for row in result.all()
+        ]
+
     async def get_produtos_vendedor_ordenado(self, vendedor_id: str) -> list[ProdutoVendedorComProdutoInfo]:
         result = await self.session.execute(
             select(

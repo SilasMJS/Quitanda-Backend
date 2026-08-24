@@ -39,6 +39,9 @@ class VendedorRepository(ABC):
     ) -> list[ProdutoVendedorComProdutoInfo]: ...
 
     @abstractmethod
+    async def get_todos_produtos_vendedores(self) -> list[ProdutoVendedorComProdutoInfo]: ...
+
+    @abstractmethod
     async def add_produto_vendedor(self, produto_vendedor: ProdutoVendedor) -> None: ...
 
     @abstractmethod

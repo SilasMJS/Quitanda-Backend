@@ -31,11 +31,12 @@ def traduzir_erro_pydantic(tipo: str) -> str:
 async def domain_exception_handler(request: Request, exc: DomainError):
     return JSONResponse(
         content={
-            'mensagem': exc.message, 
+            'mensagem': exc.message,
             'detail': exc.message,
             'tipo': 'erro_negocio'
         },
-        status_code=exc.code
+        status_code=exc.code,
+        headers={'Access-Control-Allow-Origin': '*'}
     )
 
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -58,7 +59,8 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             'tipo': 'erro_validacao',
             'erros_detalhados': erros_formatados
         },
-        status_code=422
+        status_code=422,
+        headers={'Access-Control-Allow-Origin': '*'}
     )
 
 async def integrity_exception_handler(request: Request, exc: IntegrityError):
@@ -70,7 +72,8 @@ async def integrity_exception_handler(request: Request, exc: IntegrityError):
             'detail': mensagem,
             'tipo': 'erro_integridade'
         },
-        status_code=400
+        status_code=400,
+        headers={'Access-Control-Allow-Origin': '*'}
     )
 
 async def global_exception_handler(request: Request, exc: Exception):
@@ -84,7 +87,8 @@ async def global_exception_handler(request: Request, exc: Exception):
             'detail': mensagem,
             'tipo': 'erro_interno'
         },
-        status_code=500
+        status_code=500,
+        headers={'Access-Control-Allow-Origin': '*'}
     )
 
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
@@ -95,5 +99,6 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
             'detail': mensagem,
             'tipo': 'erro_http'
         },
-        status_code=exc.status_code
+        status_code=exc.status_code,
+        headers={'Access-Control-Allow-Origin': '*'}
     )

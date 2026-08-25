@@ -4,7 +4,7 @@ from datetime import datetime
 
 class TipoTicket(str, Enum):
     SUGESTAO_PRODUTO = "sugestao_produto"
-    DUVIDA = "DUVIDA"
+    DUVIDA = "duvida"
     BUG = "bug"
     OUTRO = "outro"
 

@@ -22,6 +22,13 @@ from app.domain.vendedores.produto_vendedor import StatusProduto
 
 logger = logging.getLogger(__name__)
 
+# asyncio.create_task() so guarda uma referencia fraca pra task - sem uma
+# referencia forte em algum lugar, o garbage collector pode destruir a task
+# de envio do push no meio da execucao (a notificacao simplesmente some,
+# sem excecao nenhuma pra logar). Esse set mantem a referencia viva ate a
+# task terminar.
+_background_tasks: set = set()
+
 
 class PedidoService:
     def __init__(
@@ -152,7 +159,9 @@ class PedidoService:
         if push_messages:
             from app.core.expo_push import send_expo_push_notifications
             import asyncio
-            asyncio.create_task(send_expo_push_notifications(push_messages))
+            task = asyncio.create_task(send_expo_push_notifications(push_messages))
+            _background_tasks.add(task)
+            task.add_done_callback(_background_tasks.discard)
 
         return pedidos
 

@@ -47,6 +47,7 @@ def map_vendedor_com_produtos(
         nome_fantasia=vendedor.nome_fantasia,
         nome_fantasia_slug=vendedor.nome_fantasia_slug,
         descricao=vendedor.descricao,
+        imagem_url=vendedor.imagem_url,
         comunidade_id=vendedor.comunidade_id,
         horarios_funcionamento=[map_horario_to_response(horario) for horario in horarios],
         produtos_vendedores=[map_produto_info_to_response(item) for item in itens],

@@ -69,6 +69,7 @@ class VendedorRepositoryImpl(VendedorRepository):
             nome_fantasia_slug=vendedor_model.nome_fantasia_slug,
                 chave_pix=vendedor_model.chave_pix,
             descricao=vendedor_model.descricao,
+            imagem_url=vendedor_model.imagem_url,
             latitude=latitude,
             longitude=longitude,
             horarios_funcionamento=await self.list_horarios_vendedor(vendedor_model.id),

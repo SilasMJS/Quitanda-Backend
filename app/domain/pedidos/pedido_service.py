@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from decimal import Decimal
 from uuid6 import uuid7
@@ -18,6 +19,8 @@ from app.domain.usuarios.services.usuario_service import UsuarioService
 from app.domain.usuarios.usuario import ETipoUsuario, Usuario
 from app.domain.vendedores.interfaces.vendedor_repository import VendedorRepository
 from app.domain.vendedores.produto_vendedor import StatusProduto
+
+logger = logging.getLogger(__name__)
 
 
 class PedidoService:
@@ -136,10 +139,15 @@ class PedidoService:
                             "to": push_token,
                             "title": f"Novo pedido de {cliente.nome}",
                             "body": f"Você tem uma nova reserva no valor de R$ {pedido.valor_total}!",
-                            "data": {"pedido_id": pedido.id}
+                            "data": {"pedido_id": pedido.id},
+                            "sound": "default",
                         })
-                except Exception as e:
-                    pass
+                except Exception:
+                    logger.exception(
+                        "Falha ao preparar notificacao push para o vendedor %s do pedido %s",
+                        pedido.vendedor_id,
+                        pedido.id,
+                    )
         
         if push_messages:
             from app.core.expo_push import send_expo_push_notifications

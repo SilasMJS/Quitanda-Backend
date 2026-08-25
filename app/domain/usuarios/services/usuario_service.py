@@ -104,7 +104,7 @@ class UsuarioService:
             if not usuario.ativo:
                 raise DomainError("Usuario inativo nao pode criar pedidos", code=400)
 
-            if not usuario.cadastro_completo and usuario.nome != nome_normalizado:
+            if usuario.nome != nome_normalizado:
                 usuario.nome = nome_normalizado
                 await self.usuario_repository.update(usuario)
 

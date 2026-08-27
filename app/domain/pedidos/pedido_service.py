@@ -149,6 +149,13 @@ class PedidoService:
                             "data": {"pedido_id": pedido.id},
                             "sound": "default",
                         })
+                    else:
+                        logger.warning(
+                            "Vendedor %s (usuario %s) sem push_token cadastrado - notificacao do pedido %s nao sera enviada",
+                            pedido.vendedor_id,
+                            vendedor.usuario_id,
+                            pedido.id,
+                        )
                 except Exception:
                     logger.exception(
                         "Falha ao preparar notificacao push para o vendedor %s do pedido %s",

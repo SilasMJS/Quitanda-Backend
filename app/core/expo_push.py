@@ -25,7 +25,9 @@ async def send_expo_push_notifications(messages: List[Dict[str, Any]]) -> None:
         "Content-Type": "application/json",
     }
 
-    async with httpx.AsyncClient() as client:
+    # Timeout padrao do httpx e de 5s - insuficiente quando o Render acabou
+    # de sair do modo ocioso (plano free) e a rede de saida ainda esta lenta.
+    async with httpx.AsyncClient(timeout=20.0) as client:
         try:
             response = await client.post(url, headers=headers, json=messages)
             response.raise_for_status()
@@ -41,6 +43,7 @@ async def send_expo_push_notifications(messages: List[Dict[str, Any]]) -> None:
         logger.exception("Falha ao interpretar a resposta da API de push do Expo")
         return
 
+    enviados = 0
     for message, ticket in zip(messages, tickets):
         if ticket.get("status") == "error":
             logger.warning(
@@ -48,3 +51,7 @@ async def send_expo_push_notifications(messages: List[Dict[str, Any]]) -> None:
                 message.get("to"),
                 ticket.get("message"),
             )
+        else:
+            enviados += 1
+
+    logger.info("Push do Expo: %d/%d mensagens aceitas", enviados, len(messages))

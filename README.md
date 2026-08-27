@@ -1,4 +1,4 @@
-﻿# Quitanda.com - Backend API
+# Quitanda.com - Backend API
 
 [![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)]()
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.128-009688?style=for-the-badge&logo=fastapi&logoColor=white)]()
@@ -15,6 +15,7 @@ A API backend do **Quitanda.com** atua como o "cérebro" do sistema. Ela central
 - [Configuração Inicial](#configuração-inicial)
 - [Executando o Projeto (Docker)](#executando-o-projeto-docker)
 - [Trabalhando com o Banco e Alembic](#trabalhando-com-o-banco-e-alembic)
+- [Configuração em Produção (Render)](#️-configuração-em-produção-render)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [Documentação da API](#documentação-da-api)
 
@@ -34,7 +35,7 @@ Este backend não trabalha de forma isolada. Ele faz parte de um ecossistema com
 
 - **Python**: Linguagem base.
 - **FastAPI**: Framework web de altíssima performance para a criação da API REST.
-- **PostgreSQL**: Banco de dados relacional robusto (comunicação assíncrona via syncpg).
+- **PostgreSQL**: Banco de dados relacional robusto (comunicação assíncrona via asyncpg).
 - **SQLAlchemy 2.0 & Alembic**: ORM e ferramenta de migrations para gerenciar as versões e a estrutura do banco de dados de forma previsível.
 - **Docker & Docker Compose**: Para containerização, orquestração e padronização absoluta do ambiente de desenvolvimento.
 - **PyJWT & Bcrypt**: Responsáveis pela autenticação segura e criptografia (hashing) de senhas.
@@ -47,10 +48,10 @@ Este backend não trabalha de forma isolada. Ele faz parte de um ecossistema com
 Antes de rodar o projeto, é necessário configurar as variáveis de ambiente baseadas no template disponível.
 
 1. Faça uma cópia do arquivo de exemplo:
-   `ash
+   ```bash
    cp .env.example .env
-   `
-2. Abra o .env e configure as chaves que estiverem vazias ou necessitarem ajuste. Em ambiente de desenvolvimento local, as credenciais pré-configuradas no arquivo geralmente já são o suficiente para conectar com o banco de dados do Docker.
+   ```
+2. Abra o `.env` e configure as chaves que estiverem vazias ou necessitarem ajuste. Em ambiente de desenvolvimento local, as credenciais pré-configuradas no arquivo geralmente já são o suficiente para conectar com o banco de dados do Docker.
 
 ---
 
@@ -61,9 +62,9 @@ Antes de rodar o projeto, é necessário configurar as variáveis de ambiente ba
 Certifique-se de ter o [Docker](https://www.docker.com/) e o [Docker Compose](https://docs.docker.com/compose/) instalados no seu computador.
 
 1. Para inicializar todo o ecossistema local (API FastAPI, Banco PostgreSQL e Interface PgAdmin), execute na raiz da pasta:
-   `ash
+   ```bash
    docker compose up -d --build
-   `
+   ```
 
 2. Após os containers subirem, os serviços estarão disponíveis nestes endereços locais:
    - ⚡ **API (FastAPI)**: [http://localhost:8000](http://localhost:8000)
@@ -71,14 +72,14 @@ Certifique-se de ter o [Docker](https://www.docker.com/) e o [Docker Compose](ht
    - 🗄️ **PostgreSQL**: (Porta 5432)
 
 3. Para visualizar os logs da API em tempo real (útil para ver print/logs de requisições):
-   `ash
+   ```bash
    docker compose logs -f api
-   `
+   ```
 
 4. Para desligar a aplicação:
-   `ash
+   ```bash
    docker compose down
-   `
+   ```
 
 ---
 
@@ -87,19 +88,41 @@ Certifique-se de ter o [Docker](https://www.docker.com/) e o [Docker Compose](ht
 Todas as operações de criação de tabelas e atualizações de colunas do banco de dados devem ser feitas usando o Alembic. Para mantermos a consistência do ambiente, execute os comandos do Alembic **por dentro do container** da API.
 
 **1. Sincronizar (aplicar) todas as migrations (Atualizar o banco para a última versão):**
-`ash
+```bash
 docker compose exec api alembic upgrade head
-`
+```
 
 **2. Criar uma nova migration (Execute isso após criar ou alterar algum Model no código):**
-`ash
+```bash
 docker compose exec api alembic revision --autogenerate -m "sua_mensagem_descritiva"
-`
+```
 
 **3. Desfazer a última migration aplicada (Rollback em caso de erro):**
-`ash
+```bash
 docker compose exec api alembic downgrade -1
-`
+```
+
+---
+
+## ☁️ Configuração em Produção (Render)
+
+Este backend está hospedado no [Render](https://render.com) como um Web Service, com **deploy automático a cada push na branch `main`**.
+
+### Variáveis de ambiente a configurar no painel do Render
+
+No painel do serviço (Environment), configure as mesmas chaves do `.env.example`, com valores de produção:
+
+- `DATABASE_URL`: string de conexão do banco PostgreSQL de produção (o Render provisiona um Postgres gerenciado e fornece essa URL automaticamente ao vincular o banco ao serviço).
+- `ACCESS_TOKEN_SECRET_KEY` e `REFRESH_TOKEN_SECRET_KEY`: gere valores únicos e seguros para produção (`openssl rand -hex 32`), diferentes dos usados em desenvolvimento local.
+- `ADMIN_SECRET_KEY`: chave usada no endpoint `/bootstrap-admin` para promover o primeiro usuário a administrador — troque o valor de exemplo por um seguro.
+- `R2_ENDPOINT_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_URL`: **obrigatório em produção**. Sem essas variáveis, o upload de imagens cai para o disco local do container — que é apagado a cada novo deploy/restart no Render, perdendo as imagens já enviadas.
+- `DEBUG=False` em produção.
+
+### ✅ Testado em produção
+
+O deploy no Render foi testado e validado ao longo desta fase de desenvolvimento: a API responde corretamente (entre 0,7s e 1,3s por requisição já com o serviço "acordado"), o deploy automático a partir de pushes na `main` funciona normalmente, e o upload de imagens via Cloudflare R2 foi confirmado funcionando em produção.
+
+**Atenção — limitação do plano gratuito:** no plano free do Render, o serviço "dorme" após cerca de 15 minutos sem receber requisições, e a próxima chamada demora de 30 a 60+ segundos para responder enquanto ele "acorda". Isso é uma limitação do plano contratado, não um problema do código. Duas saídas possíveis: configurar um serviço externo gratuito (ex: [cron-job.org](https://cron-job.org) ou UptimeRobot) para pingar a API a cada ~10 minutos e manter o serviço sempre ativo, ou migrar para um plano pago do Render.
 
 ---
 
@@ -111,7 +134,7 @@ O código-fonte está estruturado de maneira isolada (Clean Architecture) focado
 - 📦 **[Domínios de Negócio](./docs/DOMINIOS.md)**: O que faz cada contexto da aplicação (Pedidos, Produtos, Vendedores, Comunidades).
 
 Visão geral dos principais diretórios:
-`	ext
+```text
 .
 ├── alembic/         # Scripts de versões e histórico do banco de dados
 ├── app/             # Código-fonte da aplicação
@@ -124,7 +147,7 @@ Visão geral dos principais diretórios:
 ├── storage/         # Persistência de uploads locais no desenvolvimento
 ├── docker-compose.yml
 └── Dockerfile
-`
+```
 
 ---
 
@@ -134,4 +157,3 @@ Graças ao FastAPI, a documentação de todos os endpoints está disponível de 
 
 - **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs) *(Recomendado para testar endpoints visualmente e entender schemas)*.
 - **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc) *(Ótimo para uma leitura linear e organizada da documentação)*.
-
